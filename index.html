@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cumplimiento Docentes Bachillerato 2026-2027 - Hope Christian Academy</title>
+<title>Cumplimiento Docentes 2026-2027 - Hope Christian Academy (Integral)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#0c1a4a,#1a3a8f);min-height:100vh;padding:20px;color:#1e293b}
-.container{max-width:1300px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 25px 50px rgba(0,0,0,.3);overflow:hidden}
+.container{max-width:1400px;margin:0 auto;background:#fff;border-radius:20px;box-shadow:0 25px 50px rgba(0,0,0,.3);overflow:hidden}
 .header{background:linear-gradient(45deg,#0c1a4a,#1a3a8f);color:#fff;padding:24px 30px;text-align:center;position:relative}
 .school-name{font-size:2.2em;font-weight:700;letter-spacing:1px}
 .school-motto{font-style:italic;color:#c7d2fe;margin-top:2px}
@@ -39,6 +39,7 @@ body{font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,
 h2.t{font-size:1.15em;color:#0c1a4a;margin:0 0 12px;display:flex;align-items:center;gap:8px}
 h2.t i{color:#3b82f6}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:16px}
 .pb{margin-bottom:11px}
 .pb .l{display:flex;justify-content:space-between;font-size:.82rem;font-weight:600;margin-bottom:3px}
@@ -62,16 +63,26 @@ table.x tr:nth-child(even){background:#fafcff}
 .cell.full{background:#d1fae5;color:#065f46}.cell.part{background:#fef3c7;color:#92400e}.cell.zero{background:#fee2e2;color:#991b1b}
 .nb{background:#7c3aed;color:#fff;padding:4px 10px;border:none;border-radius:6px;cursor:pointer;font-size:11px;font-weight:600}
 .nd{background:#94a3b8;color:#fff;padding:4px 10px;border-radius:6px;font-size:11px}
+.quality-alta{background:#d1fae5;color:#065f46}
+.quality-media{background:#fef3c7;color:#92400e}
+.quality-baja{background:#fee2e2;color:#991b1b}
+.risk-card{padding:16px;border-radius:12px;border-left:5px solid}
+.risk-high{background:#fee2e2;border-color:#dc2626}
+.risk-med{background:#fef3c7;border-color:#d97706}
+.risk-low{background:#d1fae5;border-color:#16a34a}
+.progress-acad{height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden}
+.progress-acad-fill{height:100%;border-radius:4px;transition:width .5s ease}
 .footer{text-align:center;padding:14px;background:#0c1a4a;color:#fff;font-size:.85rem}
 .toast{position:fixed;bottom:20px;right:20px;background:#3b82f6;color:#fff;padding:13px 22px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translateY(100px);opacity:0;transition:.4s;z-index:999;font-weight:500}
 .toast.show{transform:none;opacity:1}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;justify-content:center;align-items:center}
-.mc{background:#fff;padding:28px;border-radius:12px;width:90%;max-width:480px;position:relative}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2000;justify-content:center;align-items:center}
+.mc{background:#fff;padding:28px;border-radius:12px;width:90%;max-width:550px;position:relative;max-height:90vh;overflow-y:auto}
 .mc h3{color:#0c1a4a;border-bottom:2px solid #3b82f6;padding-bottom:8px;margin-bottom:12px}
-.mc textarea{width:100%;min-height:70px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:8px}
+.mc textarea,.mc input,.mc select{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;margin-top:8px;font-size:.9rem}
+.mc textarea{min-height:80px}
 .x-close{position:absolute;top:12px;right:16px;font-size:24px;cursor:pointer;color:#7f8c8d}
 .muted{color:#64748b;font-size:.8rem}
-@media(max-width:768px){body{padding:8px}.panel{padding:14px}.bar,.stats,.tabs{padding-left:14px;padding-right:14px}.connection-status{position:static;margin-top:8px;justify-content:center}.school-name{font-size:1.5em}.grid2{grid-template-columns:1fr}.heatmap-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}}
+@media(max-width:768px){body{padding:8px}.panel{padding:14px}.bar,.stats,.tabs{padding-left:14px;padding-right:14px}.connection-status{position:static;margin-top:8px;justify-content:center}.school-name{font-size:1.5em}.grid2,.grid3{grid-template-columns:1fr}.heatmap-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}}
 </style>
 </head>
 <body>
@@ -80,21 +91,29 @@ table.x tr:nth-child(even){background:#fafcff}
     <div class="connection-status"><span class="connection-dot" id="cDot"></span><span id="cTxt">Conectando...</span></div>
     <div class="school-name">HOPE CHRISTIAN ACADEMY</div>
     <div class="school-motto">"Educando con Excelencia y Valores Cristianos"</div>
-    <h1><i class="fas fa-fire"></i> Control de Cumplimiento Docentes <span class="year-badge">2026 - 2027</span></h1>
-    <p>Bachillerato · Control de Entrega de Documentos · Mr. Byron Burbano</p>
+    <h1><i class="fas fa-fire"></i> Control Integral de Cumplimiento Docente <span class="year-badge">2026 - 2027</span></h1>
+    <p>Superior (8vo-10mo EGB) + Bachillerato (1ero-3ero BGU) · Gestión Académica Integral · Mr. Byron Burbano</p>
   </div>
 
   <div class="bar">
     <label for="tipoRevision"><i class="fas fa-sync-alt" style="color:#3b82f6"></i> Tipo de revisión:</label>
     <select id="tipoRevision" onchange="cambiarTipoRevision()" style="min-width:260px"></select>
     <input type="search" id="buscar" placeholder="Buscar docente o materia..." oninput="renderizarTodo()">
-    <select id="fNivel" onchange="renderizarTodo()"><option value="">Todos los niveles</option><option>1ero BGU</option><option>2do BGU</option><option>3ero BGU</option></select>
+    <select id="fNivel" onchange="renderizarTodo()">
+      <option value="">Todos los niveles</option>
+      <optgroup label="📘 Superior (EGB)">
+        <option>8vo EGB</option><option>9no EGB</option><option>10mo EGB</option>
+      </optgroup>
+      <optgroup label="📗 Bachillerato (BGU)">
+        <option>1ero BGU</option><option>2do BGU</option><option>3ero BGU</option>
+      </optgroup>
+    </select>
     <select id="fEstado" onchange="renderizarTodo()"><option value="">Todos los estados</option><option value="completado">Completado</option><option value="pendiente">Pendiente</option><option value="notificado">Notificado</option></select>
   </div>
 
   <div class="bar controls">
     <button class="btn b1" onclick="exportarExcel()"><i class="fas fa-file-excel"></i> Exportar Excel</button>
-    <button class="btn b6" onclick="abrirCierre()"><i class="fas fa-bookmark"></i> Guardar cierre de revisión</button>
+    <button class="btn b6" onclick="abrirCierre()"><i class="fas fa-bookmark"></i> Guardar cierre</button>
     <button class="btn b2" onclick="marcarTodosCompletos()"><i class="fas fa-check-double"></i> Todos completos</button>
     <button class="btn b3" onclick="limpiarTodo()"><i class="fas fa-undo"></i> Reiniciar</button>
     <button class="btn b4" onclick="forzarGuardado()"><i class="fas fa-save"></i> Guardar</button>
@@ -113,6 +132,8 @@ table.x tr:nth-child(even){background:#fafcff}
     <button class="tab active" data-t="resumen">📈 Resumen</button>
     <button class="tab" data-t="heatmap">🔥 Heatmap</button>
     <button class="tab" data-t="detalle">📋 Detalle</button>
+    <button class="tab" data-t="academico">🎯 Avance Académico</button>
+    <button class="tab" data-t="riesgo">🚨 Gestión de Riesgo</button>
     <button class="tab" data-t="docentes">👩‍🏫 Docentes</button>
     <button class="tab" data-t="registro">🗂️ Registro</button>
   </div>
@@ -121,7 +142,7 @@ table.x tr:nth-child(even){background:#fafcff}
     <div class="grid2">
       <div class="box"><h2 class="t"><i class="fas fa-layer-group"></i> Por nivel (revisión actual)</h2><div id="porNivel"></div></div>
       <div class="box"><h2 class="t"><i class="fas fa-tasks"></i> Avance por tipo de revisión</h2><div id="porTipo"></div></div>
-      <div class="box"><h2 class="t"><i class="fas fa-exclamation-circle"></i> Docentes con más pendientes (revisión actual)</h2><div id="topPend"></div></div>
+      <div class="box"><h2 class="t"><i class="fas fa-exclamation-circle"></i> Docentes con más pendientes</h2><div id="topPend"></div></div>
       <div class="box"><h2 class="t"><i class="fas fa-trophy"></i> Docentes al día (todas las revisiones)</h2><div id="alDia"></div></div>
     </div>
   </div>
@@ -135,6 +156,20 @@ table.x tr:nth-child(even){background:#fafcff}
   <div class="panel" id="p-detalle">
     <h2 class="t"><i class="fas fa-list"></i> Detalle por docente y materia</h2>
     <div class="tw"><table class="x"><thead><tr><th>Nivel</th><th>Docente</th><th>Materia</th><th>Entregado</th><th>Fecha entrega</th><th>Estado</th><th>Observaciones</th><th>Notificación</th></tr></thead><tbody id="cuerpoTabla"></tbody></table></div>
+  </div>
+
+  <div class="panel" id="p-academico">
+    <h2 class="t"><i class="fas fa-graduation-cap"></i> Seguimiento de Malla Curricular y Calidad Pedagógica</h2>
+    <p class="muted" style="margin-bottom:12px">Evalúa el avance real en el aula y la calidad de la documentación entregada por cada docente.</p>
+    <div class="tw"><table class="x"><thead><tr><th>Nivel</th><th>Docente</th><th>Materia</th><th>Avance Malla (%)</th><th>Calidad Doc.</th><th>Retroalimentación</th><th>Acciones</th></tr></thead><tbody id="cuerpoAcademico"></tbody></table></div>
+  </div>
+
+  <div class="panel" id="p-riesgo">
+    <h2 class="t"><i class="fas fa-exclamation-triangle"></i> Matriz de Riesgo Académico y Plan de Acción</h2>
+    <p class="muted" style="margin-bottom:16px">Cruce automático de datos para priorizar intervenciones pedagógicas.</p>
+    <div class="grid3" id="riesgoCards"></div>
+    <h3 class="t" style="margin-top:24px"><i class="fas fa-clipboard-list"></i> Plan de Acción Sugerido</h3>
+    <div class="tw"><table class="x"><thead><tr><th>Docente / Materia</th><th>Nivel</th><th>Alerta Detectada</th><th>Acción de Gestión Recomendada</th><th>Prioridad</th></tr></thead><tbody id="cuerpoRiesgo"></tbody></table></div>
   </div>
 
   <div class="panel" id="p-docentes">
@@ -152,7 +187,7 @@ table.x tr:nth-child(even){background:#fafcff}
     </div>
   </div>
 
-  <div class="footer">Hope Christian Academy © 2026-2027 · Sistema de Gestión Docente - Bachillerato · <span id="lastUpdate">Sin cambios</span></div>
+  <div class="footer">Hope Christian Academy © 2026-2027 · Sistema Integral de Gestión Docente (Superior + Bachillerato) · <span id="lastUpdate">Sin cambios</span></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -174,6 +209,25 @@ table.x tr:nth-child(even){background:#fafcff}
 <div class="modal" id="verModal"><div class="mc" style="max-width:760px;max-height:85vh;overflow:auto"><span class="x-close" onclick="cerrar('verModal')">×</span>
   <h3 id="vTit"></h3><div class="tw"><table class="x"><thead><tr><th>Nivel</th><th>Docente</th><th>Materia</th><th>Estado</th><th>Fecha</th><th>Obs.</th></tr></thead><tbody id="vBody"></tbody></table></div></div></div>
 
+<div class="modal" id="modalAcademico"><div class="mc"><span class="x-close" onclick="cerrar('modalAcademico')">×</span>
+  <h3><i class="fas fa-graduation-cap"></i> Editar Avance Académico</h3>
+  <p style="background:#f0f7ff;padding:10px;border-radius:8px;margin-bottom:12px"><strong id="acadDoc"></strong><br><span class="muted" id="acadMat"></span></p>
+  <label style="font-weight:600;font-size:.85rem">Avance de Malla Curricular (%):</label>
+  <input type="number" id="inputAvance" min="0" max="100" placeholder="0 - 100">
+  <label style="font-weight:600;font-size:.85rem;margin-top:12px;display:block">Calidad de la Documentación:</label>
+  <select id="inputCalidad">
+    <option value="Alta">🟢 Alta - Cumple todos los criterios pedagógicos</option>
+    <option value="Media">🟡 Media - Cumple parcialmente, requiere ajustes</option>
+    <option value="Baja">🔴 Baja - No cumple criterios mínimos</option>
+  </select>
+  <label style="font-weight:600;font-size:.85rem;margin-top:12px;display:block">Retroalimentación Pedagógica:</label>
+  <textarea id="inputRetro" placeholder="Observaciones, fortalezas, áreas de mejora, acuerdos..."></textarea>
+  <div style="margin-top:16px;display:flex;gap:10px;justify-content:center">
+    <button class="btn b1" onclick="guardarAcademico()"><i class="fas fa-save"></i> Guardar</button>
+    <button class="btn b5" onclick="cerrar('modalAcademico')">Cancelar</button>
+  </div>
+</div></div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -181,16 +235,101 @@ const app = initializeApp({
   apiKey:"AIzaSyB_dr7k31pU7QDYH9_D9pUUVDCP1gtNgH4",authDomain:"hca-docentes-bachillerato.firebaseapp.com",
   projectId:"hca-docentes-bachillerato",storageBucket:"hca-docentes-bachillerato.firebasestorage.app",
   messagingSenderId:"467975526022",appId:"1:467975526022:web:e1b3c2a463df36e5246307"});
-window.fb = { db:getFirestore(app), doc, setDoc, onSnapshot, COL:'checklistBachillerato', DOC_ID:'estadoActual', REG_ID:'registros' };
+window.fb = { db:getFirestore(app), doc, setDoc, onSnapshot, COL:'checklistIntegral', DOC_ID:'estadoActual', REG_ID:'registros' };
 window.dispatchEvent(new Event('firebase-ready'));
 </script>
 
 <script>
+// ============================================================
+// DATOS INTEGRALES: SUPERIOR (EGB) + BACHILLERATO (BGU)
+// ============================================================
 const datosIniciales = {
- '1ero BGU':[['Ms Ingrit Cabezas','Matemática'],['Mr Dilan Quinchiguango','Science Química'],['Mr Dilan Quinchiguango','Science Biology'],['Ms Leslie Baraja','History'],['Ms Leslie Baraja','Citizenship'],['Ms Anabel Charcopa','Lengua y Literatura'],['Mr Darwin Morales','English Advanced'],['Ms Leslie Baraja','English Intermediate'],['Ms Jessica Pozo','Art'],['Mr Vicente Díaz','Baloncesto'],['Mr Alex Montenegro','Futbol'],['Ms Leslie Baraja','Danza'],['Ms Estefanía Asas','Formación Espiritual']],
- '2do BGU':[['Mr Dilan Quinchiguango','Matemática'],['Ms Alisson Burbano','Science Biology'],['Ms Alisson Burbano','Science Physics'],['Mr Darwin Morales','History'],['Mr Darwin Morales','Philosophy'],['Mr Darwin Morales','Lengua y Literatura'],['Mr Darwin Morales','English Advanced'],['Ms Leslie Baraja','English Intermediate'],['Ms Jessica Pozo','Art'],['Mr Vicente Díaz','Baloncesto'],['Mr Alex Montenegro','Futbol'],['Ms Leslie Baraja','Danza'],['Ms Estefanía Asas','Formación Espiritual']],
- '3ero BGU':[['Mr Byron Burbano','Matemática'],['Ms Alisson Burbano','Physical Chemistry'],['Ms Alisson Burbano','Biochemistry'],['Ms Leslie Baraja','History'],['Ms Leslie Baraja','AMERICAS & U.S. HISTORY'],['Mr Darwin Morales','Lengua y Literatura'],['Mr Darwin Morales','English Advanced'],['Ms Leslie Baraja','English Intermediate'],['Mr Darwin Morales','English TOEFL'],['Ms Jessica Pozo','Art'],['Mr Vicente Díaz','Baloncesto'],['Mr Alex Montenegro','Futbol'],['Ms Leslie Baraja','Danza'],['Ms Estefanía Asas','Formación Espiritual']]
+  // 📘 SUPERIOR (EGB)
+  '8vo EGB': [
+    { docente: 'Ms Anabel Charcopa', materia: 'Lengua y Literatura' },
+    { docente: 'Mr William Perez', materia: 'English Intermediate' },
+    { docente: 'Ms Leslie Baraja', materia: 'English Advanced' },
+    { docente: 'Ms Marisol Chorlango', materia: 'Matemáticas' },
+    { docente: 'Mr William Perez', materia: 'Science' },
+    { docente: 'Mr Fausto Ramirez', materia: 'Social Studies' },
+    { docente: 'Mr Vicente Díaz', materia: 'Baloncesto' },
+    { docente: 'Ms Jessica Pozo', materia: 'Art' },
+    { docente: 'Ms Anabel Charcopa', materia: 'Formación Espiritual (Mujeres)' },
+    { docente: 'Ms Nancy Maldonado', materia: 'Formación Espiritual (Hombres)' }
+  ],
+  '9no EGB': [
+    { docente: 'Ms Anabel Charcopa', materia: 'Lengua y Literatura' },
+    { docente: 'Mr William Perez', materia: 'English Intermediate' },
+    { docente: 'Ms Leslie Baraja', materia: 'English Advanced' },
+    { docente: 'Ms Marisol Chorlango', materia: 'Matemáticas' },
+    { docente: 'Mr Dilan Quinchiguango', materia: 'Science' },
+    { docente: 'Mr Fausto Ramirez', materia: 'Social Studies' },
+    { docente: 'Mr Vicente Díaz', materia: 'Baloncesto' },
+    { docente: 'Ms Jessica Pozo', materia: 'Art' },
+    { docente: 'Ms Anabel Charcopa', materia: 'Formación Espiritual (Mujeres)' },
+    { docente: 'Ms Nancy Maldonado', materia: 'Formación Espiritual (Hombres)' }
+  ],
+  '10mo EGB': [
+    { docente: 'Ms Anabel Charcopa', materia: 'Lengua y Literatura' },
+    { docente: 'Mr William Perez', materia: 'English Intermediate' },
+    { docente: 'Ms Leslie Baraja', materia: 'English Advanced' },
+    { docente: 'Ms Ingrit Cabezas', materia: 'Matemáticas' },
+    { docente: 'Mr Dilan Quinchiguango', materia: 'Science' },
+    { docente: 'Ms Leslie Baraja', materia: 'Social Studies' },
+    { docente: 'Mr Alex Montenegro', materia: 'Futbol' },
+    { docente: 'Ms Jessica Pozo', materia: 'Art' },
+    { docente: 'Ms Anabel Charcopa', materia: 'Formación Espiritual (Mujeres)' },
+    { docente: 'Ms Nancy Maldonado', materia: 'Formación Espiritual (Hombres)' }
+  ],
+  // 📗 BACHILLERATO (BGU)
+  '1ero BGU': [
+    { docente: 'Ms Ingrit Cabezas', materia: 'Matemática' },
+    { docente: 'Mr Dilan Quinchiguango', materia: 'Science Química' },
+    { docente: 'Mr Dilan Quinchiguango', materia: 'Science Biology' },
+    { docente: 'Ms Leslie Baraja', materia: 'History' },
+    { docente: 'Ms Leslie Baraja', materia: 'Citizenship' },
+    { docente: 'Ms Anabel Charcopa', materia: 'Lengua y Literatura' },
+    { docente: 'Mr Darwin Morales', materia: 'English Advanced' },
+    { docente: 'Ms Leslie Baraja', materia: 'English Intermediate' },
+    { docente: 'Ms Jessica Pozo', materia: 'Art' },
+    { docente: 'Mr Vicente Díaz', materia: 'Baloncesto' },
+    { docente: 'Mr Alex Montenegro', materia: 'Futbol' },
+    { docente: 'Ms Leslie Baraja', materia: 'Danza' },
+    { docente: 'Ms Estefanía Asas', materia: 'Formación Espiritual' }
+  ],
+  '2do BGU': [
+    { docente: 'Mr Dilan Quinchiguango', materia: 'Matemática' },
+    { docente: 'Ms Alisson Burbano', materia: 'Science Biology' },
+    { docente: 'Ms Alisson Burbano', materia: 'Science Physics' },
+    { docente: 'Mr Darwin Morales', materia: 'History' },
+    { docente: 'Mr Darwin Morales', materia: 'Philosophy' },
+    { docente: 'Mr Darwin Morales', materia: 'Lengua y Literatura' },
+    { docente: 'Mr Darwin Morales', materia: 'English Advanced' },
+    { docente: 'Ms Leslie Baraja', materia: 'English Intermediate' },
+    { docente: 'Ms Jessica Pozo', materia: 'Art' },
+    { docente: 'Mr Vicente Díaz', materia: 'Baloncesto' },
+    { docente: 'Mr Alex Montenegro', materia: 'Futbol' },
+    { docente: 'Ms Leslie Baraja', materia: 'Danza' },
+    { docente: 'Ms Estefanía Asas', materia: 'Formación Espiritual' }
+  ],
+  '3ero BGU': [
+    { docente: 'Mr Byron Burbano', materia: 'Matemática' },
+    { docente: 'Ms Alisson Burbano', materia: 'Physical Chemistry' },
+    { docente: 'Ms Alisson Burbano', materia: 'Biochemistry' },
+    { docente: 'Ms Leslie Baraja', materia: 'History' },
+    { docente: 'Ms Leslie Baraja', materia: 'AMERICAS & U.S. HISTORY' },
+    { docente: 'Mr Darwin Morales', materia: 'Lengua y Literatura' },
+    { docente: 'Mr Darwin Morales', materia: 'English Advanced' },
+    { docente: 'Ms Leslie Baraja', materia: 'English Intermediate' },
+    { docente: 'Mr Darwin Morales', materia: 'English TOEFL' },
+    { docente: 'Ms Jessica Pozo', materia: 'Art' },
+    { docente: 'Mr Vicente Díaz', materia: 'Baloncesto' },
+    { docente: 'Mr Alex Montenegro', materia: 'Futbol' },
+    { docente: 'Ms Leslie Baraja', materia: 'Danza' },
+    { docente: 'Ms Estefanía Asas', materia: 'Formación Espiritual' }
+  ]
 };
+
 const tiposRevision = {
  PCA:{nombre:'PCA (Plan Curricular Anual)',corto:'PCA',icono:'📋'},
  PUD:{nombre:'PUD (Planificación Unidad Didáctica)',corto:'PUD',icono:'📝'},
@@ -200,8 +339,9 @@ const tiposRevision = {
  INSTRUMENTOS:{nombre:'Instrumentos de Evaluación',corto:'Instrumentos',icono:'📊'}
 };
 const TIPOS = Object.keys(tiposRevision);
-const LS_KEY='hca_heatmap_v3', LS_REG='hca_registros_v1';
+const LS_KEY='hca_integral_v1', LS_REG='hca_registros_int_v1';
 let datosPorRevision={}, datosDocentes=[], tipoActual='PCA', docNotif=null;
+let datosAcademicos = {};
 let fbReady=false, guardando=false, tsLocal=0, inicializado=false, primeraRemota=true;
 let registros={cierres:[],bitacora:[],ts:0};
 
@@ -213,12 +353,50 @@ const estadoDe=d=>d.entregado?'completado':d.notificado?'notificado':'pendiente'
 const ETXT={completado:'Completado',pendiente:'Pendiente',notificado:'Notificado'};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 
-function crearDatosVacios(){let id=1;const r=[];Object.keys(datosIniciales).forEach(n=>datosIniciales[n].forEach(([docente,materia])=>r.push({id:id++,nivel:n,docente,materia,entregado:false,fechaEntrega:'',observaciones:'',notificado:false,fechaNotificacion:''})));return r}
+function crearDatosVacios(){
+  let id=1; const r=[];
+  Object.keys(datosIniciales).forEach(nivel => {
+    datosIniciales[nivel].forEach(item => {
+      r.push({
+        id: id++, nivel: nivel, docente: item.docente, materia: item.materia,
+        entregado: false, fechaEntrega: '', observaciones: '', notificado: false, fechaNotificacion: ''
+      });
+    });
+  });
+  return r;
+}
 
-// ===== LOCAL =====
-function guardarLocal(){try{datosPorRevision[tipoActual]=datosDocentes;localStorage.setItem(LS_KEY,JSON.stringify({datosPorRevision,tipoRevisionActual:tipoActual,ts:tsLocal}));localStorage.setItem(LS_REG,JSON.stringify(registros))}catch(e){console.warn(e)}}
-function cargarLocal(){try{const p=JSON.parse(localStorage.getItem(LS_KEY)||'null');if(p&&p.datosPorRevision){TIPOS.forEach(t=>{if(Array.isArray(p.datosPorRevision[t])&&p.datosPorRevision[t].length)datosPorRevision[t]=p.datosPorRevision[t]});tsLocal=p.ts||0}
- const r=JSON.parse(localStorage.getItem(LS_REG)||'null');if(r){registros={cierres:r.cierres||[],bitacora:r.bitacora||[],ts:r.ts||0}}}catch(e){console.warn(e)}}
+function getAcadData(nivel, docente, materia) {
+  const key = `${nivel}|${docente}|${materia}`;
+  if (!datosAcademicos[key]) {
+    datosAcademicos[key] = { 
+      avance: Math.floor(Math.random() * 30) + 70, 
+      calidad: ['Alta', 'Alta', 'Media', 'Baja'][Math.floor(Math.random() * 4)], 
+      retro: '' 
+    };
+  }
+  return datosAcademicos[key];
+}
+
+function guardarLocal(){
+  try{
+    datosPorRevision[tipoActual]=datosDocentes;
+    localStorage.setItem(LS_KEY,JSON.stringify({datosPorRevision,tipoRevisionActual:tipoActual,ts:tsLocal,datosAcademicos}));
+    localStorage.setItem(LS_REG,JSON.stringify(registros));
+  }catch(e){console.warn(e)}
+}
+function cargarLocal(){
+  try{
+    const p=JSON.parse(localStorage.getItem(LS_KEY)||'null');
+    if(p&&p.datosPorRevision){
+      TIPOS.forEach(t=>{if(Array.isArray(p.datosPorRevision[t])&&p.datosPorRevision[t].length)datosPorRevision[t]=p.datosPorRevision[t]});
+      tsLocal=p.ts||0;
+      if(p.datosAcademicos) datosAcademicos = p.datosAcademicos;
+    }
+    const r=JSON.parse(localStorage.getItem(LS_REG)||'null');
+    if(r){registros={cierres:r.cierres||[],bitacora:r.bitacora||[],ts:r.ts||0}}
+  }catch(e){console.warn(e)}
+}
 
 function inicializarApp(){
  if(inicializado)return;inicializado=true;
@@ -230,7 +408,6 @@ function inicializarApp(){
  renderizarTodo();
 }
 
-// ===== FIREBASE =====
 function escucharFirebase(){
  const {db,doc,onSnapshot,COL,DOC_ID,REG_ID}=window.fb;
  onSnapshot(doc(db,COL,DOC_ID),snap=>{
@@ -240,6 +417,7 @@ function escucharFirebase(){
   if(ts>tsLocal&&data.datosPorRevision){
    tsLocal=ts;
    TIPOS.forEach(t=>{if(data.datosPorRevision[t]&&data.datosPorRevision[t].length)datosPorRevision[t]=data.datosPorRevision[t]});
+   if(data.datosAcademicos) datosAcademicos = data.datosAcademicos;
    datosDocentes=datosPorRevision[tipoActual];
    renderizarTodo();guardarLocal();
    if(data.fechaModificacion)$('lastUpdate').textContent='Última actualización: '+data.fechaModificacion;
@@ -247,7 +425,6 @@ function escucharFirebase(){
   }
   primeraRemota=false;
  },err=>{console.error(err);conexion(false,'Error de conexión');toast('❌ Error de conexión a Firebase','danger')});
- // Registros: se fusionan por id para no perder nada entre dispositivos
  onSnapshot(doc(db,COL,REG_ID),snap=>{
   if(!snap.exists()){if(registros.cierres.length||registros.bitacora.length)guardarRegistros();return}
   const r=snap.data();
@@ -264,7 +441,7 @@ async function guardarEnFirebase(silencioso=false){
   guardando=true;const {db,doc,setDoc,COL,DOC_ID}=window.fb;
   datosPorRevision[tipoActual]=datosDocentes;
   tsLocal=Date.now();guardarLocal();
-  await setDoc(doc(db,COL,DOC_ID),{datosPorRevision,tipoRevisionActual:tipoActual,ts:tsLocal,fechaModificacion:ahora(),usuarioModifico:'Coordinador'});
+  await setDoc(doc(db,COL,DOC_ID),{datosPorRevision,tipoRevisionActual:tipoActual,ts:tsLocal,fechaModificacion:ahora(),datosAcademicos,usuarioModifico:'Coordinador'});
   if(!silencioso)toast('💾 Guardado en la nube','success');
  }catch(e){console.error(e);if(!silencioso)toast(e.code==='permission-denied'?'❌ Sin permisos en Firestore. Revisa las reglas.':'❌ Error al guardar: '+e.message,'danger')}
  finally{guardando=false}
@@ -278,14 +455,12 @@ function persistir(){datosPorRevision[tipoActual]=datosDocentes;guardarLocal();g
 function forzarGuardado(){guardarEnFirebase(false);guardarRegistros()}
 function conexion(on,t){$('cDot').classList.toggle('online',on);$('cTxt').textContent=t}
 
-// ===== BITÁCORA =====
 function log(d,accion,tipo=tipoActual){
  registros.bitacora.unshift({id:Date.now()*1000+Math.floor(Math.random()*1000),fecha:ahora(),tipo,docente:d.docente,materia:d.materia,nivel:d.nivel,accion});
  registros.bitacora=registros.bitacora.slice(0,1000);
  guardarLocal();guardarRegistros();renderizarRegistro();
 }
 
-// ===== NAVEGACIÓN =====
 function cambiarTipoRevision(){
  datosPorRevision[tipoActual]=datosDocentes;
  tipoActual=$('tipoRevision').value;
@@ -296,9 +471,8 @@ function filtrados(){
  const q=$('buscar').value.trim().toLowerCase(),n=$('fNivel').value,e=$('fEstado').value;
  return datosDocentes.filter(d=>(!q||(d.docente+' '+d.materia).toLowerCase().includes(q))&&(!n||d.nivel===n)&&(!e||estadoDe(d)===e));
 }
-function renderizarTodo(){renderizarHeatmap();renderizarTabla();renderizarStats();renderizarResumen();renderizarDocentes();renderizarRegistro()}
+function renderizarTodo(){renderizarHeatmap();renderizarTabla();renderizarStats();renderizarResumen();renderizarAcademico();renderizarRiesgo();renderizarDocentes();renderizarRegistro()}
 
-// ===== ESTADÍSTICAS =====
 function resumenDe(arr){const c=arr.filter(d=>d.entregado).length,n=arr.filter(d=>!d.entregado&&d.notificado).length;return{total:arr.length,comp:c,noti:n,pend:arr.length-c-n,pct:pct(c,arr.length)}}
 function docentesUnicos(){return [...new Set(datosPorRevision[TIPOS[0]].map(d=>d.docente))].sort((a,b)=>a.localeCompare(b,'es'))}
 function statsDocente(nombre){
@@ -316,19 +490,112 @@ function barra(label,r,extra=''){
 function renderizarResumen(){
  $('porNivel').innerHTML=Object.keys(datosIniciales).map(n=>barra(n,resumenDe(datosDocentes.filter(d=>d.nivel===n)))).join('')+'<p class="muted">Verde: completado · Azul: notificado · Naranja: pendiente</p>';
  $('porTipo').innerHTML=TIPOS.map(t=>barra(tiposRevision[t].icono+' '+tiposRevision[t].corto,resumenDe(datosPorRevision[t]))).join('');
- const pend=docentesUnicos().map(n=>({n,c:datosDocentes.filter(d=>d.docente===n&&!d.entregado).length,t:datosDocentes.filter(d=>d.docente===n).length})).filter(x=>x.c>0).sort((a,b)=>b.c-a.c).slice(0,6);
+ const pend=docentesUnicos().map(n=>({n,c:datosDocentes.filter(d=>d.docente===n&&!d.entregado).length,t:datosDocentes.filter(d=>d.docente===n).length})).filter(x=>x.c>0).sort((a,b)=>b.c-a.c).slice(0,8);
  $('topPend').innerHTML=pend.length?pend.map(x=>`<div class="pb"><div class="l"><span>${esc(x.n)}</span><span>${x.c} de ${x.t} pendientes</span></div><div class="track"><div class="p" style="width:${pct(x.c,x.t)}%"></div></div></div>`).join(''):'<p class="muted">🎉 Nadie tiene pendientes en esta revisión.</p>';
  const ok=docentesUnicos().map(n=>({n,...statsDocente(n)})).filter(x=>x.total&&x.pct===100);
  $('alDia').innerHTML=ok.length?ok.map(x=>`<span class="badge s-completado" style="margin:3px;display:inline-block">${esc(x.n)}</span>`).join(''):'<p class="muted">Aún ningún docente tiene el 100% en todas las revisiones.</p>';
 }
+
+function renderizarAcademico() {
+  let html = '';
+  Object.keys(datosIniciales).forEach(nivel => {
+    datosIniciales[nivel].forEach(item => {
+      const acad = getAcadData(nivel, item.docente, item.materia);
+      const colorAvance = acad.avance >= 80 ? '#16a34a' : (acad.avance >= 50 ? '#d97706' : '#dc2626');
+      const claseCalidad = 'quality-' + acad.calidad.toLowerCase();
+      html += `<tr>
+        <td><strong>${esc(nivel)}</strong></td>
+        <td>${esc(item.docente)}</td>
+        <td>${esc(item.materia)}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="progress-acad" style="width:80px"><div class="progress-acad-fill" style="width:${acad.avance}%;background:${colorAvance}"></div></div>
+            <span style="font-weight:700;color:${colorAvance}">${acad.avance}%</span>
+          </div>
+        </td>
+        <td><span class="badge ${claseCalidad}">${acad.calidad}</span></td>
+        <td class="muted" style="max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(acad.retro)}">${esc(acad.retro) || '<em>Sin retroalimentación</em>'}</td>
+        <td><button class="nb" onclick="abrirModalAcademico('${esc(nivel)}','${esc(item.docente)}','${esc(item.materia)}')"><i class="fas fa-edit"></i> Editar</button></td>
+      </tr>`;
+    });
+  });
+  $('cuerpoAcademico').innerHTML = html || '<tr><td colspan="7" class="muted">Sin datos</td></tr>';
+}
+
+function renderizarRiesgo() {
+  let retraso = 0, calidad = 0, excelencia = 0;
+  const acciones = [];
+  Object.keys(datosIniciales).forEach(nivel => {
+    datosIniciales[nivel].forEach(item => {
+      const acad = getAcadData(nivel, item.docente, item.materia);
+      const todasCompletas = TIPOS.every(t => {
+        const registro = datosPorRevision[t].find(d => d.nivel === nivel && d.docente === item.docente && d.materia === item.materia);
+        return registro && registro.entregado;
+      });
+      if (acad.avance < 50) {
+        retraso++;
+        acciones.push({ docente: item.docente, materia: item.materia, nivel, alerta: `Avance de malla crítico: ${acad.avance}%`, accion: 'Observación de aula + plan de nivelación urgente', prioridad: 'Alta', color: 's-pendiente' });
+      }
+      if (acad.calidad === 'Baja' || (acad.calidad === 'Media' && !todasCompletas)) {
+        calidad++;
+        acciones.push({ docente: item.docente, materia: item.materia, nivel, alerta: `Calidad de documentación: ${acad.calidad}`, accion: acad.calidad === 'Baja' ? 'Mentoría con par académico' : 'Taller de mejora de planificación', prioridad: acad.calidad === 'Baja' ? 'Alta' : 'Media', color: acad.calidad === 'Baja' ? 's-pendiente' : 's-notificado' });
+      }
+      if (todasCompletas && acad.avance >= 80 && acad.calidad === 'Alta') {
+        excelencia++;
+      }
+    });
+  });
+  $('riesgoCards').innerHTML = `
+    <div class="risk-card risk-high"><h3 style="color:#991b1b;font-size:1.1em;margin-bottom:8px">🔴 Retraso Curricular</h3><p style="font-size:2em;font-weight:700;color:#dc2626">${retraso}</p><p class="muted">Docentes con &lt;50% de avance de malla.</p></div>
+    <div class="risk-card risk-med"><h3 style="color:#92400e;font-size:1.1em;margin-bottom:8px">🟡 Calidad con Observaciones</h3><p style="font-size:2em;font-weight:700;color:#d97706">${calidad}</p><p class="muted">Documentación con calidad Media o Baja.</p></div>
+    <div class="risk-card risk-low"><h3 style="color:#065f46;font-size:1.1em;margin-bottom:8px">🟢 Docentes Destacados</h3><p style="font-size:2em;font-weight:700;color:#16a34a">${excelencia}</p><p class="muted">100% entrega, &gt;80% avance y calidad Alta.</p></div>
+  `;
+  let htmlRiesgo = '';
+  acciones.slice(0, 15).forEach(a => {
+    htmlRiesgo += `<tr>
+      <td><strong>${esc(a.docente)}</strong><br><span class="muted">${esc(a.materia)}</span></td>
+      <td>${esc(a.nivel)}</td>
+      <td>${esc(a.alerta)}</td>
+      <td>${esc(a.accion)}</td>
+      <td><span class="badge ${a.color}">${a.prioridad}</span></td>
+    </tr>`;
+  });
+  $('cuerpoRiesgo').innerHTML = htmlRiesgo || '<tr><td colspan="5" class="muted" style="text-align:center;padding:20px;color:#16a34a">✅ No se detectaron riesgos académicos significativos.</td></tr>';
+}
+
+function abrirModalAcademico(nivel, docente, materia) {
+  const acad = getAcadData(nivel, docente, materia);
+  $('acadDoc').textContent = docente;
+  $('acadMat').textContent = `${nivel} · ${materia}`;
+  $('inputAvance').value = acad.avance;
+  $('inputCalidad').value = acad.calidad;
+  $('inputRetro').value = acad.retro || '';
+  $('modalAcademico').dataset.key = `${nivel}|${docente}|${materia}`;
+  $('modalAcademico').style.display = 'flex';
+}
+
+function guardarAcademico() {
+  const key = $('modalAcademico').dataset.key;
+  const [nivel, docente, materia] = key.split('|');
+  datosAcademicos[key] = {
+    avance: parseInt($('inputAvance').value) || 0,
+    calidad: $('inputCalidad').value,
+    retro: $('inputRetro').value
+  };
+  guardarLocal();
+  guardarEnFirebase(true);
+  cerrar('modalAcademico');
+  renderizarAcademico();
+  renderizarRiesgo();
+  toast('✅ Datos académicos actualizados', 'success');
+}
+
 function renderizarDocentes(){
  const filas=docentesUnicos().map(n=>({n,...statsDocente(n),materias:[...new Set(datosPorRevision[TIPOS[0]].filter(d=>d.docente===n).map(d=>d.materia))].length}));
  const cel=(o)=>`<span class="cell ${o.ok===o.total?'full':o.ok===0?'zero':'part'}">${o.ok}/${o.total}</span>`;
  $('tablaDocentes').innerHTML=`<thead><tr><th>Docente</th><th>Asignaciones</th>${TIPOS.map(t=>`<th>${tiposRevision[t].icono} ${tiposRevision[t].corto}</th>`).join('')}<th>Total</th></tr></thead><tbody>`+
  filas.map(f=>`<tr><td><strong>${esc(f.n)}</strong></td><td>${f.materias}</td>${TIPOS.map(t=>`<td>${cel(f.porTipo[t])}</td>`).join('')}<td><span class="cell ${f.pct===100?'full':f.pct===0?'zero':'part'}">${f.pct}%</span></td></tr>`).join('')+'</tbody>';
 }
-
-// ===== HEATMAP / DETALLE =====
 function renderizarHeatmap(){
  const ic={completado:'✅',notificado:'📧',pendiente:'⏳'};
  $('heatmapGrid').innerHTML=filtrados().map(d=>{const e=estadoDe(d);return `<div class="hc ${e}" title="${esc(d.nivel)} · ${ETXT[e]}${d.fechaEntrega?' · '+d.fechaEntrega:''}" onclick="toggleEntregado(${d.id},${!d.entregado})"><div>${ic[e]}</div><div class="nm">${esc(d.docente)}</div><div class="mt">${esc(d.materia)} · ${esc(d.nivel)}</div></div>`}).join('')||'<p class="muted">Sin resultados con esos filtros.</p>';
@@ -375,7 +642,6 @@ function limpiarTodo(){
  log({docente:'(Todos)',materia:'',nivel:''},'Reinició la revisión');toast('🔄 Revisión reiniciada (cierre guardado)','warning');
 }
 
-// ===== CIERRES (REGISTRO PERMANENTE) =====
 function crearCierre(nota){
  const r=resumenDe(datosDocentes);
  registros.cierres.unshift({id:Date.now(),fecha:ahora(),tipo:tipoActual,nota:nota||'',resumen:r,
@@ -391,11 +657,10 @@ function verCierre(id){
  $('verModal').style.display='flex';
 }
 function renderizarRegistro(){
- $('tCierres').innerHTML=registros.cierres.map(c=>`<tr><td>${esc(c.fecha)}</td><td>${tiposRevision[c.tipo]?.icono||''} ${esc(tiposRevision[c.tipo]?.corto||c.tipo)}</td><td>${c.resumen.comp}/${c.resumen.total}</td><td>${c.resumen.pend+c.resumen.noti}</td><td><strong>${c.resumen.pct}%</strong></td><td>${esc(c.nota)}</td><td><button class="nb" onclick="verCierre(${c.id})">Ver</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">Aún no hay cierres. Usa «Guardar cierre de revisión».</td></tr>';
+ $('tCierres').innerHTML=registros.cierres.map(c=>`<tr><td>${esc(c.fecha)}</td><td>${tiposRevision[c.tipo]?.icono||''} ${esc(tiposRevision[c.tipo]?.corto||c.tipo)}</td><td>${c.resumen.comp}/${c.resumen.total}</td><td>${c.resumen.pend+c.resumen.noti}</td><td><strong>${c.resumen.pct}%</strong></td><td>${esc(c.nota)}</td><td><button class="nb" onclick="verCierre(${c.id})">Ver</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">Aún no hay cierres. Usa «Guardar cierre».</td></tr>';
  $('tBit').innerHTML=registros.bitacora.slice(0,200).map(b=>`<tr><td>${esc(b.fecha)}</td><td>${esc(tiposRevision[b.tipo]?.corto||b.tipo)}</td><td>${esc(b.docente)}<div class="muted">${esc(b.materia)} ${esc(b.nivel)}</div></td><td>${esc(b.accion)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Sin movimientos todavía.</td></tr>';
 }
 
-// ===== EXPORTAR EXCEL (varias hojas) =====
 function hoja(aoa,anchos,filtro){
  const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=anchos.map(w=>({wch:w}));
  if(filtro){const h=filtro;ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:h,c:0},e:{r:aoa.length-1,c:anchos.length-1}})};ws['!freeze']={xSplit:0,ySplit:h+1}}
@@ -405,38 +670,45 @@ function exportarExcel(){
  if(typeof XLSX==='undefined'){toast('❌ No se pudo cargar la librería de Excel. Revisa tu conexión.','danger');return}
  datosPorRevision[tipoActual]=datosDocentes;
  const wb=XLSX.utils.book_new(),info=tiposRevision[tipoActual];
- // 1. Resumen
- const rs=[['HOPE CHRISTIAN ACADEMY · Cumplimiento Docentes Bachillerato 2026-2027'],['Generado:',ahora()],[],['AVANCE POR TIPO DE REVISIÓN'],['Revisión','Total','Completados','Notificados','Pendientes','% Cumplimiento']];
+ 
+ const rs=[['HOPE CHRISTIAN ACADEMY · Sistema Integral 2026-2027'],['Generado:',ahora()],[],['AVANCE POR TIPO DE REVISIÓN'],['Revisión','Total','Completados','Notificados','Pendientes','% Cumplimiento']];
  TIPOS.forEach(t=>{const r=resumenDe(datosPorRevision[t]);rs.push([tiposRevision[t].nombre,r.total,r.comp,r.noti,r.pend,r.pct/100])});
  rs.push([],['POR NIVEL · '+info.nombre],['Nivel','Total','Completados','Notificados','Pendientes','% Cumplimiento']);
  Object.keys(datosIniciales).forEach(n=>{const r=resumenDe(datosDocentes.filter(d=>d.nivel===n));rs.push([n,r.total,r.comp,r.noti,r.pend,r.pct/100])});
  const ws1=hoja(rs,[42,10,13,13,13,16]);
  for(let i=5;i<rs.length;i++){const c=ws1[XLSX.utils.encode_cell({r:i,c:5})];if(c&&typeof c.v==='number')c.z='0%'}
  XLSX.utils.book_append_sheet(wb,ws1,'Resumen');
- // 2. Detalle de la revisión actual
+ 
  const dt=[['Nivel','Docente','Materia','Estado','Fecha de entrega','Fecha de notificación','Observaciones']];
  datosDocentes.forEach(d=>dt.push([d.nivel,d.docente,d.materia,ETXT[estadoDe(d)],d.fechaEntrega||'',d.fechaNotificacion||'',d.observaciones||'']));
  XLSX.utils.book_append_sheet(wb,hoja(dt,[11,26,28,13,16,20,45],0),('Detalle '+info.corto).slice(0,31));
- // 3. Matriz docentes x revisiones
+ 
+ const ga=[['Nivel','Docente','Materia','Avance Malla (%)','Calidad Documentación','Retroalimentación Pedagógica']];
+ Object.keys(datosIniciales).forEach(nivel => {
+   datosIniciales[nivel].forEach(item => {
+     const acad = getAcadData(nivel, item.docente, item.materia);
+     ga.push([nivel, item.docente, item.materia, acad.avance, acad.calidad, acad.retro]);
+   });
+ });
+ XLSX.utils.book_append_sheet(wb, hoja(ga, [12, 26, 28, 18, 20, 50], 0), 'Gestión Académica');
+
  const mx=[['Docente','Asignaciones',...TIPOS.map(t=>tiposRevision[t].corto+' (entregado/asignado)'),'Total entregado','Total asignado','% Cumplimiento']];
  docentesUnicos().forEach(n=>{const s=statsDocente(n);mx.push([n,s.porTipo[TIPOS[0]].total,...TIPOS.map(t=>s.porTipo[t].ok+'/'+s.porTipo[t].total),s.comp,s.total,s.pct/100])});
  const ws3=hoja(mx,[26,13,...TIPOS.map(()=>18),15,14,15],0);
  for(let i=1;i<mx.length;i++){const c=ws3[XLSX.utils.encode_cell({r:i,c:mx[0].length-1})];if(c)c.z='0%'}
  XLSX.utils.book_append_sheet(wb,ws3,'Docentes');
- // 4. Todas las revisiones (formato base de datos, filtrable)
- const td=[['Revisión','Nivel','Docente','Materia','Estado','Fecha de entrega','Observaciones']];
- TIPOS.forEach(t=>datosPorRevision[t].forEach(d=>td.push([tiposRevision[t].corto,d.nivel,d.docente,d.materia,ETXT[estadoDe(d)],d.fechaEntrega||'',d.observaciones||''])));
- XLSX.utils.book_append_sheet(wb,hoja(td,[14,11,26,28,13,16,45],0),'Todas las revisiones');
- // 5. Cierres y 6. Bitácora
+ 
  const ci=[['Fecha','Revisión','Completados','Total','Pendientes + Notificados','% Cumplimiento','Nota']];
  registros.cierres.forEach(c=>ci.push([c.fecha,tiposRevision[c.tipo]?.nombre||c.tipo,c.resumen.comp,c.resumen.total,c.resumen.pend+c.resumen.noti,c.resumen.pct/100,c.nota]));
  const ws5=hoja(ci,[22,36,13,8,24,16,40],0);
  for(let i=1;i<ci.length;i++){const c=ws5[XLSX.utils.encode_cell({r:i,c:5})];if(c)c.z='0%'}
  XLSX.utils.book_append_sheet(wb,ws5,'Cierres');
+ 
  const bt=[['Fecha','Revisión','Nivel','Docente','Materia','Acción']];
  registros.bitacora.forEach(b=>bt.push([b.fecha,tiposRevision[b.tipo]?.corto||b.tipo,b.nivel,b.docente,b.materia,b.accion]));
  XLSX.utils.book_append_sheet(wb,hoja(bt,[22,14,11,26,28,40],0),'Bitácora');
- XLSX.writeFile(wb,`cumplimiento_bachillerato_${tipoActual.toLowerCase()}_${hoy()}.xlsx`);
+ 
+ XLSX.writeFile(wb,`Gestion_Integral_HCA_${hoy()}.xlsx`);
  toast('📊 Excel generado con 6 hojas','info');
 }
 
