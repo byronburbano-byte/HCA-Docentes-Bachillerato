@@ -135,6 +135,7 @@ table.x tr:nth-child(even){background:#fafcff}
     <button class="tab" data-t="academico">🎯 Avance Académico</button>
     <button class="tab" data-t="riesgo">🚨 Gestión de Riesgo</button>
     <button class="tab" data-t="docentes">👩‍🏫 Docentes</button>
+    <button class="tab" data-t="paz">Paz y salvo</button>
     <button class="tab" data-t="registro">🗂️ Registro</button>
   </div>
 
@@ -178,6 +179,16 @@ table.x tr:nth-child(even){background:#fafcff}
     <div class="tw"><table class="x" id="tablaDocentes"></table></div>
   </div>
 
+  <div class="panel" id="p-paz">
+    <h2 class="t">Paz y salvo · Primer quimestre 2026–2027</h2>
+    <p class="muted">Entrega final: 20 de diciembre, 08:00. Revisión previa obligatoria. Control independiente de las demás revisiones.</p>
+    <div class="bar"><label>Docente</label><select id="pzDoc" onchange="pzRender()"></select><button class="btn b1" onclick="pzSave()">Guardar revisión</button><button class="btn b2" onclick="pzExport()">Exportar paz y salvo</button></div>
+    <p id="pzStatus" class="muted" role="status"></p><div id="pzSummary" class="stats"></div>
+    <div id="pzAssignments" class="muted" style="padding:12px"></div>
+    <div class="tw"><table class="x"><thead><tr><th>Indicador</th><th>Criterio de revisión</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody id="pzRows"></tbody></table></div>
+    <div class="box" style="margin-top:16px" id="pzFinal"></div>
+    <h2 class="t" style="margin-top:20px">Seguimiento general</h2><div class="tw"><table class="x"><thead><tr><th>Docente</th><th>Cumplimiento</th><th>Faltante</th><th>Estado final</th><th>Acción</th></tr></thead><tbody id="pzAll"></tbody></table></div>
+  </div>
   <div class="panel" id="p-registro">
     <div class="grid2">
       <div><h2 class="t"><i class="fas fa-bookmark"></i> Cierres de revisión guardados</h2>
@@ -718,6 +729,44 @@ function toast(m,tipo='success'){
 }
 window.addEventListener('firebase-ready',()=>{inicializarApp();escucharFirebase()});
 window.onload=()=>setTimeout(()=>{if(!inicializado)inicializarApp()},800);
+
+const pzCriteria = [
+['Insumos en Runachay','Tareas, lecciones, trabajos grupales, productos y proyectos. Si faltan, cargar actividades según punto 5.'],
+['Exámenes quimestrales','Documentos de evaluación cargados.'],
+['Notas de evaluaciones quimestrales','Matriz con notas por pregunta y destreza.'],
+['PCA Runachay','Carga horaria, objetivos de área y grado, ejes transversales, bibliografía, orientaciones metodológicas, temas, inserciones y competencias de inglés cuando corresponda.'],
+['PUD Runachay','Semanas de cada parcial, planificación, pensamiento crítico, tema, objetivo, relación bíblica, anticipación, construcción, consolidación, DUA e inserciones trabajadas.'],
+['Instrumentos de evaluación','Actividades e instrumentos en el enlace correspondiente.'],
+['Avance de destrezas','Registro según resultados de evaluaciones parciales y quimestrales.'],
+['Proyectos','Formatos de actividades para el desarrollo de proyectos.'],
+['Plan de contingencia','Una actividad autónoma por parcial vinculada a las destrezas.'],
+['Fichas de reuniones con padres y plan de mejora','Registro en plataforma; entrega física al final del año lectivo.'],
+['Actas de juntas de curso','Actas de docente con promedios; informe y acta de curso si es tutor.'],
+['Refuerzo','Matriz de refuerzos con notas.'],
+['Ficha informe individual de aprendizaje','Informe para estudiantes con menos de 7.5.'],
+['Evaluaciones diagnósticas','Evaluaciones cargadas y matriz de resultados completa.']];
+const pzNames=[...new Set(Object.values(datosIniciales).flat().map(x=>x.docente))].sort((a,b)=>a.localeCompare(b,'es'));
+const pzStates={'sr':'Sin revisar','no':'No cumple','ep':'En proceso','ok':'Cumple','na':'No aplica'};
+const pzData={}, pzDirty=new Set(), pzKey='hca_paz_q1_2026_v1';
+function pzBlank(){return {items:pzCriteria.map(()=>({state:'sr',obs:''})),conclusiones:false,recomendaciones:false,compromisos:false,entrega:false,firma:false,fecha:''}}
+function pzGet(n){return pzData[n]||(pzData[n]=pzBlank())}
+function pzScore(d){const a=d.items.filter(x=>x.state!=='na');return a.length?100*a.reduce((v,x)=>v+(x.state==='ok'?1:x.state==='ep'?.5:0),0)/a.length:null}
+function pzReady(d){return pzScore(d)===100&&d.items.every(x=>x.state!=='na'||x.obs.trim())&&d.conclusiones&&d.recomendaciones&&d.compromisos&&d.entrega}
+function pzFinalState(d){return pzReady(d)?(d.firma?'Firmado':'Listo para firma'):'Pendiente'}
+function pzFmt(v){return v===null?'—':v.toFixed(1)+'%'}
+function pzLocal(){try{localStorage.setItem(pzKey,JSON.stringify({data:pzData,dirty:[...pzDirty]}));return true}catch(e){$('pzStatus').textContent='No se pudo guardar localmente';return false}}
+function pzChange(i,k,v){const n=$('pzDoc').value,d=pzGet(n);d.items[i][k]=v;if(!pzReady(d))d.firma=false;pzDirty.add(n);pzLocal();pzRender(false)}
+function pzFlag(k,v){const n=$('pzDoc').value,d=pzGet(n);d[k]=v;if(!pzReady(d))d.firma=false;pzDirty.add(n);pzLocal();pzRender(false)}
+function pzRender(full=true){const n=$('pzDoc').value;if(!n)return;const d=pzGet(n),v=pzScore(d);$('pzSummary').innerHTML=`<div class="stat-card"><div class="stat-number">${pzFmt(v)}</div>Cumplimiento</div><div class="stat-card"><div class="stat-number">${pzFmt(v===null?null:100-v)}</div>Faltante</div><div class="stat-card"><div class="stat-number">${d.items.filter(x=>x.state==='ok').length}/14</div>Aprobados</div>`;
+if(full){$('pzAssignments').textContent=Object.entries(datosIniciales).flatMap(([nivel,arr])=>arr.filter(x=>x.docente===n).map(x=>nivel+' · '+x.materia)).join(' | ');$('pzRows').innerHTML=pzCriteria.map(([t,c],i)=>`<tr><td>${i+1}. ${esc(t)}</td><td>${esc(c)}</td><td><select onchange="pzChange(${i},'state',this.value)">${Object.entries(pzStates).map(([k,l])=>`<option value="${k}" ${d.items[i].state===k?'selected':''}>${l}</option>`).join('')}</select></td><td><textarea style="width:100%;min-width:150px" onchange="pzChange(${i},'obs',this.value)">${esc(d.items[i].obs)}</textarea></td></tr>`).join('')}
+$('pzFinal').innerHTML='<strong>Control final (fuera del porcentaje)</strong><p class="muted">Justifique cada No aplica en observaciones. Cumple significa aprobado en todas las asignaciones del docente.</p>'+Object.entries({conclusiones:'Conclusiones',recomendaciones:'Recomendaciones',compromisos:'Compromisos',entrega:'Entrega final',firma:'Firma registrada'}).map(([k,l])=>`<label style="display:block;margin:8px"><input type="checkbox" ${d[k]?'checked':''} ${k==='firma'&&!pzReady(d)?'disabled':''} onchange="pzFlag('${k}',this.checked)"> ${l}</label>`).join('')+`<label>Fecha de revisión <input type="date" value="${esc(d.fecha)}" onchange="pzFlag('fecha',this.value)"></label>`;
+$('pzAll').innerHTML=pzNames.map((name,i)=>{const x=pzGet(name),a=pzScore(x);return `<tr><td>${esc(name)}</td><td>${pzFmt(a)}</td><td>${pzFmt(a===null?null:100-a)}</td><td>${pzFinalState(x)}</td><td><button class="nb" onclick="$('pzDoc').selectedIndex=${i};pzRender()">Revisar</button></td></tr>`}).join('');$('pzStatus').textContent=pzDirty.has(n)?'Cambios locales pendientes de sincronizar':'Sin cambios pendientes';}
+async function pzSave(){const n=$('pzDoc').value;if(!pzLocal())return;if(!window.fb){$('pzStatus').textContent='Guardado local; Firebase no disponible';return}const {db,doc,setDoc}=window.fb;const payload=JSON.parse(JSON.stringify(pzGet(n)));try{await setDoc(doc(db,'checklistIntegral','paz_q1_2026_'+encodeURIComponent(n)),payload);if(JSON.stringify(pzGet(n))===JSON.stringify(payload))pzDirty.delete(n);pzLocal();pzRender(false);$('pzStatus').textContent=pzDirty.has(n)?'Hay cambios nuevos pendientes':'Guardado en Firebase'}catch(e){$('pzStatus').textContent='Guardado local; error Firebase: '+e.code}}
+function pzConnect(){if(pzConnect.done||!window.fb)return;pzConnect.done=true;const {db,doc,onSnapshot}=window.fb;pzNames.forEach(n=>onSnapshot(doc(db,'checklistIntegral','paz_q1_2026_'+encodeURIComponent(n)),snap=>{if(snap.exists()&&!pzDirty.has(n)){const d=snap.data();if(Array.isArray(d.items)&&d.items.length===14){pzData[n]=d;pzLocal();pzRender()}}},e=>{$('pzStatus').textContent='Firebase: '+e.code+'; revisión local disponible'}))}
+function pzExport(){if(typeof XLSX==='undefined'){toast('Excel no disponible','danger');return}const wb=XLSX.utils.book_new(),rows=[['Docente','Cumplimiento %','Faltante %','Estado final','Fecha',...pzCriteria.flatMap(([t])=>[t,t+' - observaciones'])]];pzNames.forEach(n=>{const d=pzGet(n),v=pzScore(d);rows.push([n,v,v===null?null:100-v,pzFinalState(d),d.fecha,...d.items.flatMap(x=>[pzStates[x.state],x.obs])])});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Paz y salvo');XLSX.writeFile(wb,'HCA_Paz_y_Salvo.xlsx')}
+try{const p=JSON.parse(localStorage.getItem(pzKey)||'null');if(p){Object.assign(pzData,p.data);(p.dirty||[]).forEach(n=>pzDirty.add(n))}}catch(e){}
+$('pzDoc').innerHTML=pzNames.map(n=>`<option>${esc(n)}</option>`).join('');pzRender();window.addEventListener('firebase-ready',pzConnect);if(window.fb)pzConnect();
+
 </script>
 </body>
 </html>
