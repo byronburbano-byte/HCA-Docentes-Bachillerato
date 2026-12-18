@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cumplimiento Docentes 2026-2027 - Hope Christian Academy (Integral)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Segoe UI',Tahoma,sans-serif;background:linear-gradient(135deg,#0c1a4a,#1a3a8f);min-height:100vh;padding:20px;color:#1e293b}
@@ -83,9 +83,83 @@ table.x tr:nth-child(even){background:#fafcff}
 .x-close{position:absolute;top:12px;right:16px;font-size:24px;cursor:pointer;color:#7f8c8d}
 .muted{color:#64748b;font-size:.8rem}
 @media(max-width:768px){body{padding:8px}.panel{padding:14px}.bar,.stats,.tabs{padding-left:14px;padding-right:14px}.connection-status{position:static;margin-top:8px;justify-content:center}.school-name{font-size:1.5em}.grid2,.grid3{grid-template-columns:1fr}.heatmap-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}}
+body:has(#p-paz.active){background:#eaf0f7;padding:0}
+.container:has(#p-paz.active){border-radius:0;box-shadow:none;background:transparent}
+body:has(#p-paz.active) .container>:is(.bar,.stats,.header){display:none}
+body:has(#p-paz.active) .tabs{background:#0a162d;display:flex;gap:6px;padding:12px 3%;align-items:center;flex-wrap:wrap;border:0}
+body:has(#p-paz.active) .tabs:before{content:'HCA';order:-2;font:bold 20px Arial;color:#60ebd8;letter-spacing:2px;margin-right:auto}
+body:has(#p-paz.active) .tab{font:500 13px Arial;color:#ccdaec;background:transparent;flex:none;border:0;padding:10px;border-radius:8px;white-space:nowrap}
+body:has(#p-paz.active) .tab.active{background:#65f1d7;color:#072437;font-weight:bold;}
+#p-paz{padding:0 0 32px;font:14px/1.5 'Segoe UI',Arial,sans-serif;color:#162745;--edge:#dfe7ef}
+#p-paz :is(button,input,textarea,select){font:inherit;font-size:13px;color:inherit;padding:9px 12px;background:white;border-radius:9px;border:1px solid #cfdae7;max-width:100%;min-width:0}
+#p-paz :is(button,summary,select){cursor:pointer}
+#p-paz button{font-weight:600}
+#p-paz button:hover{background:#e1f9f6;border-color:#139589;color:#095d58}
+#p-paz .primary{background:#106b69;color:white;width:100%;padding:13px}
+#p-paz .phero{position:relative;background:linear-gradient(115deg,#0a162d,#122f57 70%,#074454);padding:26px 4% 65px;color:#fff}
+#waves{position:absolute;right:0;top:0;width:66%;height:100%;pointer-events:none}
+#p-paz .pf{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;position:relative}
+#p-paz small{font:bold 11px Arial;letter-spacing:1.6px;color:#087870}
+#p-paz .phero :is(small,span){color:#62efdc}
+#p-paz h1{font-size:clamp(34px,4vw,50px);letter-spacing:-2px;line-height:1.25;margin:5px 0}
+#p-paz .phero p{color:#dbe8f9}
+#p-paz .phero button{background:#0c2846;color:#fff;border-color:#82c3d0}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;position:relative;margin-top:22px}
+#metrics button{text-align:left;border:1px solid #ffffff32;background:#112b49e6;color:#cddcf3;padding:14px 18px;border-radius:14px}
+#metrics button:hover{background:#1f4160;color:white}
+#metrics strong{display:block;color:var(--c);font:600 29px Arial;margin-bottom:4px}
+#p-paz .pgrid{display:grid;grid-template-columns:285px 1fr;align-items:start;gap:18px;margin:-40px 4% 0;position:relative}
+#p-paz :is(aside,article,dialog){background:white;border:1px solid var(--edge);box-shadow:0 8px 28px #132d5210;border-radius:18px;padding:22px;min-width:0}
+#p-paz aside{position:sticky;top:8px;padding:18px}
+#p-paz h3{font-size:17px}
+#pcnt{background:#eaf0f7;padding:2px 9px;border-radius:9px}
+#p-paz aside :is(input,select){width:100%;margin-top:10px}
+#people{max-height:62vh;overflow:auto;margin-top:12px}
+#people button{display:flex;text-align:left;gap:10px;width:100%;align-items:center;border:1px solid transparent;padding:12px 7px}
+#people button[aria-current=true]{background:#e7faf7;border-color:#9adcd2;color:#08645f}
+#people i,#profile i{display:grid;place-items:center;border-radius:50%;width:35px;height:35px;background:#e4edff;color:#345997;font:600 13px Arial;flex:none}
+#people em,#p-paz .sub{display:block;font:400 12px/1.6 Arial;color:#586c85}
+#profile h2{font-size:22px}
+#profile .ring{background:conic-gradient(#0fada3 var(--pct),#e4ecf4 0);border-radius:50%;padding:6px}
+#profile .ring b{display:grid;place-items:center;background:white;border-radius:50%;width:58px;height:58px}
+#p-paz details{font-size:13px;color:#406284;margin:8px 0 15px}
+#p-paz .sync{background:#f2f6fb;color:#415976;font-size:13px;border-radius:10px;padding:8px 12px;margin-bottom:20px}
+#p-paz .prow{border-top:1px solid var(--edge);padding:15px 0;display:flex;gap:13px;align-items:center}
+#pzRows{margin-top:12px}
+#p-paz .pn{color:#7189a5;font:13px monospace}
+#p-paz .copy{flex:1;overflow-wrap:anywhere}
+#p-paz .badge{border:none;font-size:12px;background:#eff3f8;color:#52617a}
+#p-paz .rec{background:#e5efff;color:#2056ac}
+#p-paz .ok{background:#d9f8ed;color:#07614a}
+#p-paz .no{background:#ffe7ea;color:#a62b47}
+#p-paz .ep{background:#fff0cf;color:#87550b}
+#pzFinal{background:#f2f6fb;border-radius:14px;padding:17px;margin:12px 0}
+#pzFinal label{display:inline-flex;align-items:center;margin:10px 14px 0 0;gap:6px}
+#p-paz input[type=checkbox]{accent-color:#0a8178;width:17px;height:17px}
+#p-paz dialog{width:min(510px,95vw);margin:auto;color:#162745}
+#p-paz dialog::backdrop{background:#09172c99;backdrop-filter:blur(4px)}
+#p-paz dialog label{display:block;font-weight:600;margin-top:14px;flex:1;min-width:145px}
+#p-paz dialog :is(input,select,textarea){display:block;width:100%;margin-top:5px}
+#p-paz dialog p{margin:10px 0;color:#536782}
+#p-paz dialog #perr{color:#a62b47}
+#paper{display:none}
+@media(max-width:850px){
+#p-paz .pgrid{grid-template-columns:1fr;margin-inline:3%}
+#p-paz aside{position:static}
+#people{max-height:144px}
+#metrics{grid-template-columns:1fr 1fr;gap:7px}
+#metrics button{padding:9px}
+#p-paz article{padding:14px}
+#p-paz .prow{flex-wrap:wrap;gap:7px}
+#p-paz .copy{flex-basis:82%}
+#p-paz .pn{display:none}
+body:has(#p-paz.active) .tabs{flex-wrap:nowrap;overflow:auto}body:has(#p-paz.active) .tab.active{order:-1}
+#waves{opacity:.35}
+}
+@media print{body:has(#p-paz.active){background:white}body:has(#p-paz.active)>*:not(#paper){display:none!important}body:has(#p-paz.active) #paper{display:block;font:11pt/1.5 Arial;color:black;overflow-wrap:anywhere}#paper p{padding:6px;border-bottom:1px solid #ccc;break-inside:avoid}}
 </style>
 </head>
-<body>
+<body><div id="paper"></div>
 <div class="container">
   <div class="header">
     <div class="connection-status"><span class="connection-dot" id="cDot"></span><span id="cTxt">Conectando...</span></div>
@@ -129,17 +203,17 @@ table.x tr:nth-child(even){background:#fafcff}
   </div>
 
   <div class="tabs" id="tabs">
-    <button class="tab active" data-t="resumen">📈 Resumen</button>
+    <button class="tab" data-t="resumen">📈 Resumen</button>
     <button class="tab" data-t="heatmap">🔥 Heatmap</button>
     <button class="tab" data-t="detalle">📋 Detalle</button>
     <button class="tab" data-t="academico">🎯 Avance Académico</button>
     <button class="tab" data-t="riesgo">🚨 Gestión de Riesgo</button>
     <button class="tab" data-t="docentes">👩‍🏫 Docentes</button>
-    <button class="tab" data-t="paz">Paz y salvo</button>
+    <button class="tab active" data-t="paz">Paz y salvo</button>
     <button class="tab" data-t="registro">🗂️ Registro</button>
   </div>
 
-  <div class="panel active" id="p-resumen">
+  <div class="panel" id="p-resumen">
     <div class="grid2">
       <div class="box"><h2 class="t"><i class="fas fa-layer-group"></i> Por nivel (revisión actual)</h2><div id="porNivel"></div></div>
       <div class="box"><h2 class="t"><i class="fas fa-tasks"></i> Avance por tipo de revisión</h2><div id="porTipo"></div></div>
@@ -179,16 +253,34 @@ table.x tr:nth-child(even){background:#fafcff}
     <div class="tw"><table class="x" id="tablaDocentes"></table></div>
   </div>
 
-  <div class="panel" id="p-paz">
-    <h2 class="t">Paz y salvo · Primer quimestre 2026–2027</h2>
-    <p class="muted">Entrega final: 20 de diciembre, 08:00. Revisión previa obligatoria. Control independiente de las demás revisiones.</p>
-    <div class="bar"><label>Docente</label><select id="pzDoc" onchange="pzRender()"></select><button class="btn b1" onclick="pzSave()">Guardar revisión</button><button class="btn b2" onclick="pzExport()">Exportar paz y salvo</button></div>
-    <p id="pzStatus" class="muted" role="status"></p><div id="pzSummary" class="stats"></div>
-    <div id="pzAssignments" class="muted" style="padding:12px"></div>
-    <div class="tw"><table class="x"><thead><tr><th>Indicador</th><th>Criterio de revisión</th><th>Estado</th><th>Observaciones</th></tr></thead><tbody id="pzRows"></tbody></table></div>
-    <div class="box" style="margin-top:16px" id="pzFinal"></div>
-    <h2 class="t" style="margin-top:20px">Seguimiento general</h2><div class="tw"><table class="x"><thead><tr><th>Docente</th><th>Cumplimiento</th><th>Faltante</th><th>Estado final</th><th>Acción</th></tr></thead><tbody id="pzAll"></tbody></table></div>
-  </div>
+<div class="panel active" id="p-paz">
+<section class="phero">
+<svg id="waves" viewBox="0 0 700 200" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="pf"><div><small>COORDINACIÓN ACADÉMICA　 /　 Q1　 2026–2027</small><h1>Paz y Salvo<span>.</span></h1><p>Entrega de documentación　·　Cierre del 20 de diciembre a las 08:00</p></div>
+<button onclick="pzExport()">↓　Exportar informe</button></div>
+<div id="metrics"></div></section>
+<div class="pgrid">
+<aside><div class="pf"><h3>Docentes</h3><b id="pcnt"></b></div>
+<input type="search" id="ps" placeholder="Buscar docente…" oninput="plist()">
+<select id="pg" aria-label="Estado del expediente" onchange="plist()"><option value="">Todos los expedientes</option><option>Falta entregar</option><option>Por revisar</option><option>Con correcciones</option><option>Listo para firma</option><option>Firmado</option></select>
+<div id="people"></div></aside>
+<article>
+<div class="pf" id="profile"></div>
+<details><summary>Ver cursos y asignaturas</summary><p id="subjects"></p></details>
+<div class="pf sync"><span role="status" id="pzStatus"></span><button onclick="pzSave()">Sincronizar</button></div>
+<div class="pf"><h3>Documentación</h3><select id="pfilt" aria-label="Filtrar documentos" onchange="prows()"></select></div>
+<div id="pzRows"></div>
+<div id="pzFinal"></div>
+<div class="pf actions"><button onclick="pmsg()">Copiar pendientes</button><button onclick="pprint()">Imprimir / PDF</button></div>
+</article></div>
+<dialog id="pd"><form id="pform"><div class="pf"><small>REGISTRO DE ENTREGA</small><button type="button" onclick="$('pd').close()">Cerrar ×</button></div><h2 id="pt"></h2><p id="pdesc"></p>
+<label>Estado<select id="pstate" onchange="pauto()"></select></label>
+<div class="pf"><label>Fecha de recepción<input type="date" id="pdate"></label><label>Medio de entrega<select id="pvia"><option value="">Sin especificar</option><option>Runachay</option><option>Drive</option><option>Físico</option><option>Correo</option><option>Otro</option></select></label></div>
+<label>Enlace al documento o carpeta<input type="url" id="plink" placeholder="https://…" pattern="https://.+" title="Utilice un enlace https://"></label>
+<label>Observaciones <span id="preq"></span><textarea rows="3" id="pobs" placeholder="Indica el curso, la materia y el ajuste necesario."></textarea></label>
+<p id="perr" role="alert"></p><button class="primary">Guardar registro</button></form></dialog>
+<dialog id="pm"><h3>Mensaje al docente</h3><textarea id="pmtext" rows="10" readonly></textarea><button onclick="$('pm').close()">Cerrar</button></dialog>
+</div>
   <div class="panel" id="p-registro">
     <div class="grid2">
       <div><h2 class="t"><i class="fas fa-bookmark"></i> Cierres de revisión guardados</h2>
@@ -241,12 +333,12 @@ table.x tr:nth-child(even){background:#fafcff}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 const app = initializeApp({
   apiKey:"AIzaSyB_dr7k31pU7QDYH9_D9pUUVDCP1gtNgH4",authDomain:"hca-docentes-bachillerato.firebaseapp.com",
   projectId:"hca-docentes-bachillerato",storageBucket:"hca-docentes-bachillerato.firebasestorage.app",
   messagingSenderId:"467975526022",appId:"1:467975526022:web:e1b3c2a463df36e5246307"});
-window.fb = { db:getFirestore(app), doc, setDoc, onSnapshot, COL:'checklistIntegral', DOC_ID:'estadoActual', REG_ID:'registros' };
+window.fb = { db:getFirestore(app), doc, setDoc, runTransaction, onSnapshot, COL:'checklistIntegral', DOC_ID:'estadoActual', REG_ID:'registros' };
 window.dispatchEvent(new Event('firebase-ready'));
 </script>
 
@@ -746,7 +838,7 @@ const pzCriteria = [
 ['Ficha informe individual de aprendizaje','Informe para estudiantes con menos de 7.5.'],
 ['Evaluaciones diagnósticas','Evaluaciones cargadas y matriz de resultados completa.']];
 const pzNames=[...new Set(Object.values(datosIniciales).flat().map(x=>x.docente))].sort((a,b)=>a.localeCompare(b,'es'));
-const pzStates={'sr':'Sin revisar','no':'No cumple','ep':'En proceso','ok':'Cumple','na':'No aplica'};
+const pzStates={sr:'Sin revisar',wait:'Sin entregar',rec:'Por revisar',ep:'En proceso',no:'Corregir',ok:'Aprobado',na:'No aplica'};
 const pzData={}, pzDirty=new Set(), pzKey='hca_paz_q1_2026_v1';
 function pzBlank(){return {items:pzCriteria.map(()=>({state:'sr',obs:''})),conclusiones:false,recomendaciones:false,compromisos:false,entrega:false,firma:false,fecha:''}}
 function pzGet(n){return pzData[n]||(pzData[n]=pzBlank())}
@@ -754,19 +846,94 @@ function pzScore(d){const a=d.items.filter(x=>x.state!=='na');return a.length?10
 function pzReady(d){return pzScore(d)===100&&d.items.every(x=>x.state!=='na'||x.obs.trim())&&d.conclusiones&&d.recomendaciones&&d.compromisos&&d.entrega}
 function pzFinalState(d){return pzReady(d)?(d.firma?'Firmado':'Listo para firma'):'Pendiente'}
 function pzFmt(v){return v===null?'—':v.toFixed(1)+'%'}
-function pzLocal(){try{localStorage.setItem(pzKey,JSON.stringify({data:pzData,dirty:[...pzDirty]}));return true}catch(e){$('pzStatus').textContent='No se pudo guardar localmente';return false}}
-function pzChange(i,k,v){const n=$('pzDoc').value,d=pzGet(n);d.items[i][k]=v;if(!pzReady(d))d.firma=false;pzDirty.add(n);pzLocal();pzRender(false)}
-function pzFlag(k,v){const n=$('pzDoc').value,d=pzGet(n);d[k]=v;if(!pzReady(d))d.firma=false;pzDirty.add(n);pzLocal();pzRender(false)}
-function pzRender(full=true){const n=$('pzDoc').value;if(!n)return;const d=pzGet(n),v=pzScore(d);$('pzSummary').innerHTML=`<div class="stat-card"><div class="stat-number">${pzFmt(v)}</div>Cumplimiento</div><div class="stat-card"><div class="stat-number">${pzFmt(v===null?null:100-v)}</div>Faltante</div><div class="stat-card"><div class="stat-number">${d.items.filter(x=>x.state==='ok').length}/14</div>Aprobados</div>`;
-if(full){$('pzAssignments').textContent=Object.entries(datosIniciales).flatMap(([nivel,arr])=>arr.filter(x=>x.docente===n).map(x=>nivel+' · '+x.materia)).join(' | ');$('pzRows').innerHTML=pzCriteria.map(([t,c],i)=>`<tr><td>${i+1}. ${esc(t)}</td><td>${esc(c)}</td><td><select onchange="pzChange(${i},'state',this.value)">${Object.entries(pzStates).map(([k,l])=>`<option value="${k}" ${d.items[i].state===k?'selected':''}>${l}</option>`).join('')}</select></td><td><textarea style="width:100%;min-width:150px" onchange="pzChange(${i},'obs',this.value)">${esc(d.items[i].obs)}</textarea></td></tr>`).join('')}
-$('pzFinal').innerHTML='<strong>Control final (fuera del porcentaje)</strong><p class="muted">Justifique cada No aplica en observaciones. Cumple significa aprobado en todas las asignaciones del docente.</p>'+Object.entries({conclusiones:'Conclusiones',recomendaciones:'Recomendaciones',compromisos:'Compromisos',entrega:'Entrega final',firma:'Firma registrada'}).map(([k,l])=>`<label style="display:block;margin:8px"><input type="checkbox" ${d[k]?'checked':''} ${k==='firma'&&!pzReady(d)?'disabled':''} onchange="pzFlag('${k}',this.checked)"> ${l}</label>`).join('')+`<label>Fecha de revisión <input type="date" value="${esc(d.fecha)}" onchange="pzFlag('fecha',this.value)"></label>`;
-$('pzAll').innerHTML=pzNames.map((name,i)=>{const x=pzGet(name),a=pzScore(x);return `<tr><td>${esc(name)}</td><td>${pzFmt(a)}</td><td>${pzFmt(a===null?null:100-a)}</td><td>${pzFinalState(x)}</td><td><button class="nb" onclick="$('pzDoc').selectedIndex=${i};pzRender()">Revisar</button></td></tr>`}).join('');$('pzStatus').textContent=pzDirty.has(n)?'Cambios locales pendientes de sincronizar':'Sin cambios pendientes';}
-async function pzSave(){const n=$('pzDoc').value;if(!pzLocal())return;if(!window.fb){$('pzStatus').textContent='Guardado local; Firebase no disponible';return}const {db,doc,setDoc}=window.fb;const payload=JSON.parse(JSON.stringify(pzGet(n)));try{await setDoc(doc(db,'checklistIntegral','paz_q1_2026_'+encodeURIComponent(n)),payload);if(JSON.stringify(pzGet(n))===JSON.stringify(payload))pzDirty.delete(n);pzLocal();pzRender(false);$('pzStatus').textContent=pzDirty.has(n)?'Hay cambios nuevos pendientes':'Guardado en Firebase'}catch(e){$('pzStatus').textContent='Guardado local; error Firebase: '+e.code}}
-function pzConnect(){if(pzConnect.done||!window.fb)return;pzConnect.done=true;const {db,doc,onSnapshot}=window.fb;pzNames.forEach(n=>onSnapshot(doc(db,'checklistIntegral','paz_q1_2026_'+encodeURIComponent(n)),snap=>{if(snap.exists()&&!pzDirty.has(n)){const d=snap.data();if(Array.isArray(d.items)&&d.items.length===14){pzData[n]=d;pzLocal();pzRender()}}},e=>{$('pzStatus').textContent='Firebase: '+e.code+'; revisión local disponible'}))}
-function pzExport(){if(typeof XLSX==='undefined'){toast('Excel no disponible','danger');return}const wb=XLSX.utils.book_new(),rows=[['Docente','Cumplimiento %','Faltante %','Estado final','Fecha',...pzCriteria.flatMap(([t])=>[t,t+' - observaciones'])]];pzNames.forEach(n=>{const d=pzGet(n),v=pzScore(d);rows.push([n,v,v===null?null:100-v,pzFinalState(d),d.fecha,...d.items.flatMap(x=>[pzStates[x.state],x.obs])])});XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Paz y salvo');XLSX.writeFile(wb,'HCA_Paz_y_Salvo.xlsx')}
-try{const p=JSON.parse(localStorage.getItem(pzKey)||'null');if(p){Object.assign(pzData,p.data);(p.dirty||[]).forEach(n=>pzDirty.add(n))}}catch(e){}
-$('pzDoc').innerHTML=pzNames.map(n=>`<option>${esc(n)}</option>`).join('');pzRender();window.addEventListener('firebase-ready',pzConnect);if(window.fb)pzConnect();
 
-</script>
-</body>
-</html>
+const flags={conclusiones:'Conclusiones',recomendaciones:'Recomendaciones',compromisos:'Compromisos',entrega:'Entrega final',firma:'Firma registrada'};
+let pn=pzNames[0],pi,original,localOK=true;
+const base={},cloud={},pending=new Set(),errors={};
+const digest=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(key=>[key,v[key]])):v);
+try{const p=JSON.parse(localStorage.getItem(pzKey)||'null');if(p){Object.assign(pzData,p.data);Object.assign(base,p.base);(p.dirty||[]).forEach(n=>pzDirty.add(n))}}catch{localOK=false}
+function pzLocal(){try{localStorage.setItem(pzKey,JSON.stringify({data:pzData,dirty:[...pzDirty],base}));localOK=true}catch{localOK=false}}
+function commit(){pzDirty.add(pn);pzLocal();draw()}
+const count=(d,...s)=>d.items.filter(x=>s.includes(x.state)).length;
+const left=d=>count(d,'sr','wait','ep');
+const groups={'Falta entregar':left,'Por revisar':d=>count(d,'rec'),'Con correcciones':d=>count(d,'no'),'Listo para firma':d=>pzFinalState(d)==='Listo para firma','Firmado':d=>pzFinalState(d)==='Firmado'};
+const initial=n=>n.split(' ').slice(1,3).map(w=>w[0]).join('');
+function plist(){
+let names=pzNames.filter(n=>n.toLowerCase().includes($('ps').value.trim().toLowerCase())&&(!$('pg').value||groups[$('pg').value](pzGet(n))));
+$('pcnt').textContent=names.length;
+$('people').innerHTML=names.map(n=>{const d=pzGet(n);return `<button aria-current="${n===pn}" onclick="pick(${pzNames.indexOf(n)})"><i>${esc(initial(n))}</i><span>${esc(n)}${pzDirty.has(n)?' •':''}<em>${count(d,'ok')}/${14-count(d,'na')} aprobados · ${pzFinalState(d)}</em></span></button>`}).join('')||'Sin coincidencias';
+}
+function pick(i){pn=pzNames[i];$('pfilt').value='';draw();if(innerWidth<=850)$('profile').scrollIntoView()}
+function filterGroup(i){$('ps').value='';$('pg').selectedIndex=i;plist();const first=$('people button');if(first)first.click()}
+function statusP(){
+$('pzStatus').textContent=(!localOK?'Error de almacenamiento local. ':pzDirty.has(pn)?'Guardado local · ':'')+(errors[pn]||(pending.has(pn)?'Sincronizando…':pzDirty.has(pn)?'Pendiente de sincronizar':cloud[pn]!==undefined?'Firebase conectado · Sin cambios pendientes':'Modo local · Sin conexión confirmada'))+(pzDirty.size?' · '+pzDirty.size+' sin sincronizar':'')
+}
+function draw(){
+const all=pzNames.map(pzGet),d=pzGet(pn),v=pzScore(d);
+$('metrics').innerHTML=[['Por entregar o confirmar',all.reduce((s,x)=>s+left(x),0),'#ffd092',1],['Documentos por revisar',all.reduce((s,x)=>s+count(x,'rec'),0),'#91ceff',2],['Por corregir',all.reduce((s,x)=>s+count(x,'no'),0),'#ffaaba',3],['Docentes con firma',all.filter(groups.Firmado).length+' / '+all.length,'#62efdc',5]].map(([t,a,c,i])=>`<button style="--c:${c}" onclick="filterGroup(${i})"><strong>${a}</strong>${t}</button>`).join('');
+plist();
+$('profile').innerHTML=`<div><small>${pzFinalState(d).toUpperCase()}</small><h2>${esc(pn)}</h2><span class="sub">${count(d,'ok')} de ${14-count(d,'na')} aprobados · ${count(d,'na')} no aplican</span></div><div class="ring" style="--pct:${v||0}%" title="Cumplimiento ponderado"><b>${v===null?'—':Math.round(v)+'%'}</b></div>`;
+$('subjects').textContent=Object.entries(datosIniciales).flatMap(([nivel,arr])=>arr.filter(x=>x.docente===pn).map(x=>nivel+' · '+x.materia)).join(' | ');
+prows();statusP();
+$('pzFinal').innerHTML=`<h3>Control final</h3><p class="sub">La firma requiere aprobar todas las asignaturas aplicables, justificar cada «No aplica» y completar los cuatro controles. En proceso suma medio punto al porcentaje.</p>`+Object.entries(flags).map(([k,t])=>`<label><input type="checkbox" ${d[k]?'checked':''} ${k==='firma'&&!pzReady(d)?'disabled':''} onchange="flagP('${k}',this.checked)"> ${t}</label>`).join('')+`<label>Fecha de revisión<input type="date" value="${esc(d.fecha)}" onchange="flagP('fecha',this.value)"></label>`;
+}
+function flagP(k,v){let d=pzGet(pn);d[k]=v;if(!pzReady(d))d.firma=false;commit()}
+function prows(){
+let f=$('pfilt').value;
+$('pzRows').innerHTML=pzGet(pn).items.map((x,i)=>{
+if(f==='open'?x.state==='ok'||(x.state==='na'&&x.obs.trim()):f&&f!==x.state)return '';
+return `<div class="prow"><span class="pn">${String(i+1).padStart(2,'0')}</span><div class="copy"><b>${esc(pzCriteria[i][0])}</b><span class="sub">${esc(pzCriteria[i][1])}</span>${esc([x.date,x.via,x.obs].filter(Boolean).join(' · '))} ${/^https:\/\//i.test(x.link)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.link)+'">Ver evidencia ↗</a>':''}</div><button class="badge ${esc(x.state)}" onclick="editP(${i})">${pzStates[x.state]} ▾</button>${['sr','wait','ep','no'].includes(x.state)?`<button onclick="quickP(${i},'rec')">Recibir</button>`:x.state==='rec'?`<button onclick="quickP(${i},'ok')">Aprobar</button>`:''}</div>`
+}).join('')||'<p style="padding:20px">Sin documentos en este filtro.</p>'
+}
+function todayP(){return new Date().toLocaleDateString('sv-SE',{timeZone:'America/Guayaquil'})}
+function quickP(i,state){const x=pzGet(pn).items[i];x.state=state;if(state==='rec')x.date=todayP();commit()}
+function editP(i){pi=i;let x=pzGet(pn).items[i];original=digest(x);$('pt').textContent=pzCriteria[i][0];$('pdesc').textContent=pzCriteria[i][1];$('perr').textContent='';
+for(let k of ['state','date','via','link','obs'])$('p'+k).value=x[k]||'';
+pauto(false);$('pd').showModal()}
+function pauto(fill=true){const s=$('pstate').value;if(fill&&['ok','rec','no'].includes(s)&&!$('pdate').value)$('pdate').value=todayP();$('preq').textContent=['no','na'].includes(s)?'· Obligatorio':''}
+$('pform').onsubmit=e=>{e.preventDefault();let d=pzGet(pn),x=d.items[pi];
+if(original!==digest(x))return $('perr').textContent='Este registro cambió. Cierra y vuelve a abrir para revisar.';
+if(['no','na'].includes($('pstate').value)&&!$('pobs').value.trim())return $('perr').textContent='Escribe el motivo para continuar.';
+for(let k of ['state','date','via','link','obs'])x[k]=$('p'+k).value.trim();
+if(original!==digest(x))d.firma=false;
+$('pd').close();commit()};
+
+
+function pzConnect(){if(pzConnect.done||!window.fb)return;pzConnect.done=true;
+const {db,doc,onSnapshot}=window.fb;
+pzNames.forEach(n=>onSnapshot(doc(db,'checklistIntegral','paz_q1_2026_'+encodeURIComponent(n)),snap=>{
+if(snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
+const d=snap.exists()?snap.data():null;
+cloud[n]=digest(d);
+if(!pzDirty.has(n)&&d?.items?.length===14){pzData[n]=d;base[n]=cloud[n];pzLocal();draw()}
+else if(!d&&!pzDirty.has(n)){base[n]='null'}
+statusP()
+},e=>{errors[n]='Firebase no disponible · '+e.code;statusP()}))}
+async function pzSave(){
+const n=pn;if(pending.has(n))return;
+if(!window.fb||cloud[n]===undefined){$('pzStatus').textContent='Sin conexión confirmada a Firebase. '+(localOK?'Se mantiene el registro local.':'No se pudo guardar.');return}
+if(!pzDirty.has(n)){statusP();return}
+const {db,doc,runTransaction}=window.fb,payload=JSON.parse(JSON.stringify(pzGet(n))),old=base[n]??'null';
+pending.add(n);delete errors[n];statusP();
+try{const ref=doc(db,'checklistIntegral','paz_q1_2026_'+encodeURIComponent(n));
+await runTransaction(db,async tx=>{let s=await tx.get(ref);let remote=digest(s.exists()?s.data():null);
+if(remote!==old&&remote!==digest(payload))throw Error('conflict');tx.set(ref,payload)});
+base[n]=digest(payload);if(base[n]===digest(pzGet(n)))pzDirty.delete(n);pzLocal()
+}catch(e){errors[n]=e.message==='conflict'?'Existe otra versión en Firebase. Se conservan ambas. Exporta la local antes de conciliar.':'Sin sincronizar · '+(e.code||'Revisa la conexión')}
+finally{pending.delete(n);plist();statusP()}}
+function pmsg(){const d=pzGet(pn),lines=d.items.flatMap((x,i)=>['sr','wait','ep','no'].includes(x.state)?['• '+pzCriteria[i][0]+' — '+({sr:'confirmar entrega',wait:'pendiente de entrega',ep:'completar',no:'corregir'}[x.state])+(x.obs?' · '+x.obs:'')]:[]);
+let msg='Buen día, '+pn+'.\n'+(lines.length?'Para el Paz y Salvo del primer quimestre, por favor revisa estos pendientes antes del 20 de diciembre a las 08:00.\n'+lines.join('\n'):'No hay entregas pendientes de tu parte. Estado del expediente: '+pzFinalState(d)+'.')+'\nMuchas gracias por tu apoyo.';
+navigator.clipboard?.writeText(msg).then(()=>toast('Mensaje copiado','success')).catch(()=>showMsg(msg));if(!navigator.clipboard)showMsg(msg)}
+function showMsg(msg){$('pmtext').value=msg;$('pm').showModal();$('pmtext').select()}
+function pprint(){const d=pzGet(pn);$('paper').innerHTML=`<h2>Hope Christian Academy · Paz y Salvo</h2>Primer quimestre 2026–2027 · ${esc(pn)} · ${esc(d.fecha)}<p>${pzFinalState(d)} · Cumplimiento ${pzFmt(pzScore(d))}</p>`+d.items.map((x,i)=>`<p><b>${i+1}. ${esc(pzCriteria[i][0])}</b> — ${esc([pzStates[x.state],x.date,x.via,x.obs,x.link].filter(Boolean).join(' · '))}</p>`).join('')+'<p>'+Object.entries(flags).map(([k,t])=>t+(d[k]?' ✓':' ☐')).join(' · ')+'</p><br><br>Docente __________________　 Coordinación __________________';window.print()}
+function pzExport(){
+let rows=[['Docente','Cumplimiento %','Estado final','Fecha revisión',...Object.values(flags),'Documento','Estado','Recepción','Medio','Evidencia','Observaciones']];
+for(let n of pzNames){let d=pzGet(n);d.items.forEach((x,i)=>rows.push([n,pzScore(d),pzFinalState(d),d.fecha,...Object.keys(flags).map(k=>d[k]?'Sí':'No'),pzCriteria[i][0],pzStates[x.state],x.date,x.via,x.link,x.obs]))}
+if(window.XLSX){let wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((t,i)=>({wch:i===0||i>=9?34:19}));ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,'Entregas');XLSX.writeFile(wb,'HCA_Paz_y_Salvo.xlsx');return}
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n')],{type:'text/csv'}));a.download='HCA_Paz_y_Salvo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('waves').innerHTML=Array.from({length:45},(_,i)=>`<path d="M0 ${160+i} C220 ${220-i*4} 350 ${-70+i*6} 505 ${75+i*2} S665 ${-10+i*4} 740 ${30+i}" fill="none" stroke="#50ede2" opacity=".28" stroke-width=".8"/>`).join('');
+$('pstate').innerHTML=Object.entries(pzStates).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+$('pfilt').innerHTML='<option value="">Todos los documentos</option><option value="open">Pendientes de cierre</option>'+$('pstate').innerHTML;
+draw();window.addEventListener('firebase-ready',pzConnect);if(window.fb)pzConnect();
+
+</script></body></html>
