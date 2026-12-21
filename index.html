@@ -123,7 +123,11 @@ body:has(#p-paz.active) .tab.active{background:#65f1d7;color:#072437;font-weight
 #profile .ring{background:conic-gradient(#0fada3 var(--pct),#e4ecf4 0);border-radius:50%;padding:6px}
 #profile .ring b{display:grid;place-items:center;background:white;border-radius:50%;width:58px;height:58px}
 #p-paz details{font-size:13px;color:#406284;margin:8px 0 15px}
-#p-paz .sync{background:#f2f6fb;color:#415976;font-size:13px;border-radius:10px;padding:8px 12px;margin-bottom:20px}
+#p-paz [hidden]{display:none!important}
+#pzAccess input,#pzAccess button{max-width:100%;padding:9px;margin:4px 0;border-radius:9px}
+#pzDiff fieldset{min-width:0;overflow-wrap:anywhere;margin:10px 0}
+#pzDiff input{width:auto}
+#p-paz .sync{flex-wrap:wrap;background:#f2f6fb;color:#415976;font-size:13px;border-radius:10px;padding:8px 12px;margin-bottom:20px}
 #p-paz .prow{border-top:1px solid var(--edge);padding:15px 0;display:flex;gap:13px;align-items:center}
 #pzRows{margin-top:12px}
 #p-paz .pn{color:#7189a5;font:13px monospace}
@@ -258,6 +262,13 @@ body:has(#p-paz.active) .tabs{flex-wrap:nowrap;overflow:auto}body:has(#p-paz.act
 <svg id="waves" viewBox="0 0 700 200" preserveAspectRatio="none" aria-hidden="true"></svg>
 <div class="pf"><div><small>COORDINACIÓN ACADÉMICA　 /　 Q1　 2026–2027</small><h1>Paz y Salvo<span>.</span></h1><p>Entrega de documentación　·　Cierre del 20 de diciembre a las 08:00</p></div>
 <button onclick="pzExport()">↓　Exportar informe</button></div>
+<div id="pzAccess">
+<a id="publicP" style="display:inline-block;color:#7af9e3;margin:14px 0;font-weight:700" href="avance.html">Consultar avance sin contraseña ↗</a>
+<form id="pzLogin" hidden><input type="email" required id="pzEmail" placeholder="Correo" autocomplete="username">
+<input type="password" required id="pzPass" placeholder="Contraseña" autocomplete="current-password"><button>Entrar</button><button type="button" id="pzReset">Crear o recuperar contraseña</button></form>
+<button hidden id="pzLogout">Salir</button>
+<button onclick="backupP()">Respaldo JSON</button>
+<button hidden id="pzRecover" onclick="restoreP()"></button></div>
 <div id="metrics"></div></section>
 <div class="pgrid">
 <aside><div class="pf"><h3>Docentes</h3><b id="pcnt"></b></div>
@@ -267,12 +278,13 @@ body:has(#p-paz.active) .tabs{flex-wrap:nowrap;overflow:auto}body:has(#p-paz.act
 <article>
 <div class="pf" id="profile"></div>
 <details><summary>Ver cursos y asignaturas</summary><p id="subjects"></p></details>
-<div class="pf sync"><span role="status" id="pzStatus"></span><button onclick="pzSave()">Sincronizar</button></div>
+<div class="pf sync"><span role="status" id="pzStatus"></span><button hidden id="pzResolve" onclick="resolveP()">Conciliar</button><button onclick="pzSave()">Sincronizar</button></div>
 <div class="pf"><h3>Documentación</h3><select id="pfilt" aria-label="Filtrar documentos" onchange="prows()"></select></div>
 <div id="pzRows"></div>
 <div id="pzFinal"></div>
 <div class="pf actions"><button onclick="pmsg()">Copiar pendientes</button><button onclick="pprint()">Imprimir / PDF</button></div>
 </article></div>
+<dialog id="pzCompare"><form id="pzMerge"><h3>Conciliar expediente</h3><p>Elige una versión por documento o control. Al aplicar se descargará un respaldo.</p><div id="pzDiff"></div><button>Aplicar selección</button><button type="button" onclick="$('pzCompare').close()">Cancelar</button></form></dialog>
 <dialog id="pd"><form id="pform"><div class="pf"><small>REGISTRO DE ENTREGA</small><button type="button" onclick="$('pd').close()">Cerrar ×</button></div><h2 id="pt"></h2><p id="pdesc"></p>
 <label>Estado<select id="pstate" onchange="pauto()"></select></label>
 <div class="pf"><label>Fecha de recepción<input type="date" id="pdate"></label><label>Medio de entrega<select id="pvia"><option value="">Sin especificar</option><option>Runachay</option><option>Drive</option><option>Físico</option><option>Correo</option><option>Otro</option></select></label></div>
@@ -851,76 +863,314 @@ const flags={conclusiones:'Conclusiones',recomendaciones:'Recomendaciones',compr
 let pn=pzNames[0],pi,original,localOK=true;
 const base={},cloud={},pending=new Set(),errors={};
 const digest=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(key=>[key,v[key]])):v);
-try{const p=JSON.parse(localStorage.getItem(pzKey)||'null');if(p){Object.assign(pzData,p.data);Object.assign(base,p.base);(p.dirty||[]).forEach(n=>pzDirty.add(n))}}catch{localOK=false}
-function pzLocal(){try{localStorage.setItem(pzKey,JSON.stringify({data:pzData,dirty:[...pzDirty],base}));localOK=true}catch{localOK=false}}
-function commit(){pzDirty.add(pn);pzLocal();draw()}
+// Paz y Salvo uses an isolated Auth session so other panels keep their existing identity.
+const pzId=n=>'paz_q1_2026_'+encodeURIComponent(n);
+let api, session=0, coordinator=false, scope=[], notice='Recuperando información', lastSync,
+    storageKey, legacy, recovered, backupDone=false, storageBlocked=false;
+const timers={}, conflicts={}, stops=new Map(), cached=new Set(), revisions={}, deferred={};
+const valid=d=>d && Array.isArray(d.items) && d.items.length===14 &&
+  d.items.every(x=>x && Object.hasOwn(pzStates,x.state) && typeof x.obs==='string');
+const meaningful=d=>valid(d)&&(d.items.some(x=>x.state!=='sr'||x.obs||x.link||x.date||x.via)||
+  d.fecha||Object.keys(flags).some(k=>d[k]));
+const visibleData=n=>cloud[n]!==undefined || (pzDirty.has(n)&&valid(pzData[n]));
+const canEdit=n=>coordinator && scope.includes(n) && visibleData(n) && !conflicts[n] && !storageBlocked;
+const refP=n=>api.doc(api.db,'checklistIntegral',pzId(n));
+function pzLocal(){
+  if(!coordinator||storageBlocked)return;
+  try{
+    localStorage.setItem(storageKey,JSON.stringify({data:pzData,dirty:[...pzDirty],base,recovered}));
+    localOK=true;
+  }catch{localOK=false}
+}
+function schedule(n,delay=500){
+  clearTimeout(timers[n]);
+  timers[n]=setTimeout(()=>{delete timers[n];saveOne(n)},delay);
+}
+function commit(){
+  const n=pn;
+  if(!canEdit(n))return;
+  revisions[n]=(revisions[n]||0)+1;
+  pzDirty.add(n);
+  pzLocal();schedule(n);draw();
+}
+function backupP(){
+  const a=document.createElement('a');
+  const content={original:localStorage.getItem(pzKey)};
+  if(coordinator)Object.assign(content,{data:pzData,base,dirty:[...pzDirty],cloud,stored:localStorage.getItem(storageKey)});
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(content,null,2)],{type:'application/json'}));
+  a.download='Paz-Q1-'+Date.now()+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  backupDone=true;statusP();
+}
+function candidates(){
+  return Object.keys(legacy?.data||{}).filter(n=>{
+    const d=legacy.data[n];
+    return meaningful(d) && (legacy.dirty?.includes(n)||legacy.base?.[n]!==digest(d));
+  });
+}
+function restoreP(){
+  if($('pd').open||!coordinator||!backupDone||storageBlocked||!confirm('¿Ya guardaste el JSON? Se recuperarán las revisiones antiguas. Las diferencias con Firebase requieren conciliación.'))return;
+  for(const n of candidates()){
+    if(!scope.includes(n)||pzDirty.has(n)||pending.has(n)||recovered[n]===digest(legacy.data[n]))continue;
+    pzData[n]=JSON.parse(JSON.stringify(legacy.data[n]));
+    recovered[n]=digest(pzData[n]);
+    base[n]='null';pzDirty.add(n);
+    if(cloud[n]!==undefined)receive(n,JSON.parse(cloud[n]));
+  }
+  pzLocal();draw();
+}
+function receive(n,d){
+  if(d!==null&&!valid(d)){delete cloud[n];errors[n]='Formato desconocido';return}
+  delete errors[n];
+  const remote=cloud[n]=digest(d);
+  if(legacy?.data?.[n]&&remote===digest(legacy.data[n]))recovered[n]=remote;
+  if(!pzDirty.has(n)||digest(pzData[n])===remote){
+    pzData[n]=d||pzBlank();base[n]=remote;
+    pzDirty.delete(n);delete conflicts[n];
+  }else if(base[n]!==remote||!meaningful(pzData[n])){
+    conflicts[n]=remote;
+  }else{
+    delete conflicts[n];
+    if(!timers[n])schedule(n);
+  }
+  pzLocal();
+}
+function listenP(n){
+  const epoch=session;
+  stops.get(n)?.();
+  stops.set(n,api.onSnapshot(refP(n),{includeMetadataChanges:true},snap=>{
+    if(epoch!==session||snap.metadata.hasPendingWrites)return;
+    if(snap.metadata.fromCache){
+      cached.add(n);draw()
+      return;
+    }
+    cached.delete(n);
+    const d=snap.exists()?snap.data():null;
+    lastSync=new Date();
+    if(pending.has(n)){deferred[n]=d;return}
+    receive(n,d);draw();
+  },e=>{if(epoch===session){delete cloud[n];errors[n]=e.code;draw()}}));
+}
+async function saveOne(n){
+  if(!canEdit(n)||!pzDirty.has(n)||pending.has(n)||!navigator.onLine||cloud[n]===undefined)return;
+  const payload=JSON.parse(digest(pzData[n])), old=base[n], rev=revisions[n], epoch=session;
+  if(!meaningful(payload)){conflicts[n]=cloud[n];draw();return}
+  pending.add(n);delete errors[n];statusP();
+  try{
+    const ref=refP(n);
+    // Retry only the private write if the server cutoff passed during this transaction.
+    const write=publish=>api.runTransaction(api.db,async tx=>{
+      const s=await tx.get(ref), d=s.exists()?s.data():null;
+      if(epoch!==session)throw Error('session');
+      if(digest(d)===digest(payload))return;
+      if(digest(d)!==old)throw Object.assign(Error('conflict'),{remote:d});
+      tx.set(ref,payload);
+      if(publish){
+        const score=pzScore(payload);
+        tx.set(api.doc(api.db,'pazResumenQ12026',pzId(n)),{
+          nombre:n,porcentaje:score===null?null:Math.round(score),aprobados:count(payload,'ok')
+        });
+      }
+    });
+    const publish=Date.now()<Date.parse('2026-12-25T05:00:00Z');
+    try{await write(publish)}catch(e){
+      if(!publish||e.code!=='permission-denied')throw e;
+      await write(false);
+    }
+    if(epoch!==session)return;
+    lastSync=new Date();
+    base[n]=cloud[n]=digest(payload);
+    if(rev===revisions[n])pzDirty.delete(n);
+    else if(!timers[n])schedule(n);
+  }catch(e){
+    if(epoch!==session)return;
+    if(e.message==='conflict')receive(n,e.remote);
+    else{
+      errors[n]=e.code||'Error de escritura';
+      if(['unavailable','aborted','deadline-exceeded'].includes(e.code))schedule(n,5000);
+    }
+  }finally{
+    if(epoch===session){
+      pending.delete(n);
+      if(n in deferred){
+        const d=deferred[n];delete deferred[n];
+        // An earlier snapshot may have arrived while the transaction was committing.
+        if(base[n]===old)receive(n,d);
+        else if(digest(d)!==base[n]){cached.add(n);listenP(n)}
+      }
+      pzLocal();draw();
+    }
+  }
+}
+function pzSave(){
+  if(!api)return pzConnect();
+  if(!scope.length)return startP(api.auth.currentUser);
+  for(const n of scope){
+    if(errors[n]||cached.has(n)||cloud[n]===undefined)listenP(n);
+    if(pzDirty.has(n)){clearTimeout(timers[n]);delete timers[n];saveOne(n)}
+  }
+  pzLocal();statusP();
+}
+function resolveP(){
+  const n=pn, remote=conflicts[n];
+  if(!coordinator||!remote||remote!==cloud[n])return;
+  const local=pzData[n], server=JSON.parse(remote)||pzBlank();
+  const fields=[...pzCriteria.map((x,i)=>[i,x[0]]),...Object.entries(flags),['fecha','Fecha']];
+  const value=(d,k)=>typeof k==='number'?d.items[k]:d[k];
+  const diff=fields.filter(([k])=>digest(value(local,k))!==digest(value(server,k)));
+  $('pzDiff').innerHTML=diff.map(([k,t],i)=>`<fieldset><legend>${esc(t)}</legend>`+
+    [server,local].map((d,j)=>`<label><input type="radio" required name="v${i}" value="${j}"> ${j?'Local':'Firebase'} · ${esc(JSON.stringify(value(d,k)??''))}</label>`).join('')+'</fieldset>').join('');
+  $('pzMerge').onsubmit=e=>{
+    e.preventDefault();
+    if(n!==pn||cloud[n]!==remote||conflicts[n]!==remote)return alert('La versión cambió. Vuelve a conciliar.');
+    const result=JSON.parse(digest(server));
+    diff.forEach(([k],i)=>{
+      if(e.target.elements['v'+i].value==='1'){
+        if(typeof k==='number')result.items[k]=local.items[k];else result[k]=local[k];
+      }
+    });
+    if(!pzReady(result))result.firma=false;
+    if(!meaningful(result)&&meaningful(server))return alert('No se puede sustituir una revisión por un expediente vacío.');
+    backupP();
+    $('pzCompare').close();delete conflicts[n];base[n]=remote;pzData[n]=result;
+    if(digest(result)===digest(server)){pzDirty.delete(n);pzLocal();draw()}else commit();
+  };
+  $('pzCompare').showModal();
+}
+async function startP(user){
+  const epoch=++session;
+  stops.forEach(stop=>stop());stops.clear();cached.clear();
+  Object.values(timers).forEach(clearTimeout);
+  for(const map of [pzData,base,cloud,errors,timers,conflicts,revisions,deferred])for(const k of Object.keys(map))delete map[k];
+  pending.clear();pzDirty.clear();scope=[];coordinator=false;legacy=null;lastSync=null;
+  localOK=true;storageBlocked=false;backupDone=false;recovered={};
+  for(const id of ['pd','pm','pzCompare'])if($(id).open)$(id).close();
+  $('paper').innerHTML='';$('pzDiff').innerHTML='';$('pmtext').value='';$('pform').reset();
+  $('pzLogin').hidden=!!user;$('pzLogout').hidden=!user;
+  notice=user?'Recuperando información':'Inicia sesión para consultar tu expediente';draw();
+  if(!user)return;
+  try{
+    const role=(await api.getDocFromServer(api.doc(api.db,'pazAccesos',user.uid))).data();
+    if(epoch!==session)return;
+    coordinator=role?.coordinacion===true;
+    scope=pzNames.filter(n=>coordinator||pzId(n)===role?.expediente);
+    if(!scope.length)throw Error('Sin expediente asignado');
+    pn=scope[0];notice='';
+    if(coordinator){
+      storageKey=pzKey+':'+user.uid;
+      try{
+        legacy=JSON.parse(localStorage.getItem(pzKey)||'null');
+        const p=JSON.parse(localStorage.getItem(storageKey)||'{}');
+        recovered=p.recovered||{};
+        for(const n of p.dirty||[]){
+          if(!valid(p.data[n])||!scope.includes(n))throw Error();
+          pzData[n]=p.data[n];base[n]=p.base[n];pzDirty.add(n);
+        }
+      }catch{storageBlocked=true;localOK=false}
+    }
+    scope.forEach(listenP);
+  }catch(e){if(epoch===session)notice='Error de acceso · '+(e.code||e.message)}
+  if(epoch===session)draw();
+}
+async function pzConnect(){
+  if(api)return;
+  if(!window.fb){notice='Error al cargar Firebase · Recarga la página';statusP();return}
+  try{
+    const [auth,app,fs]=await Promise.all(['auth','app','firestore'].map(m=>import('https://www.gstatic.com/firebasejs/10.12.0/firebase-'+m+'.js')));
+    const isolated=app.initializeApp(app.getApp().options,'paz');
+    api={...fs,...auth,db:fs.getFirestore(isolated),auth:auth.getAuth(isolated)};
+    $('pzLogin').onsubmit=async e=>{
+      e.preventDefault();
+      try{await api.signInWithEmailAndPassword(api.auth,$('pzEmail').value.trim(),$('pzPass').value)}
+      catch{notice='Error de acceso. Revisa tu cuenta y conexión.';statusP()}
+      finally{$('pzPass').value=''}
+    };
+    $('pzReset').onclick=async()=>{
+      const email=$('pzEmail').value.trim();
+      if(!email||!$('pzEmail').checkValidity())return alert('Introduce tu correo institucional.');
+      try{
+        await api.sendPasswordResetEmail(api.auth,email);
+        alert('Si tienes cuenta, revisa tu correo y la carpeta de spam para elegir tu contraseña.');
+      }catch{alert('No se pudo solicitar el correo. Inténtalo más tarde.')}
+    };
+    $('pzLogout').onclick=()=>api.signOut(api.auth);
+    api.onAuthStateChanged(api.auth,startP);
+  }catch{notice='Error al cargar Firebase';statusP()}
+}
+window.addEventListener('online',pzSave);
+window.addEventListener('offline',statusP);
+
 const count=(d,...s)=>d.items.filter(x=>s.includes(x.state)).length;
 const left=d=>count(d,'sr','wait','ep');
 const groups={'Falta entregar':left,'Por revisar':d=>count(d,'rec'),'Con correcciones':d=>count(d,'no'),'Listo para firma':d=>pzFinalState(d)==='Listo para firma','Firmado':d=>pzFinalState(d)==='Firmado'};
 const initial=n=>n.split(' ').slice(1,3).map(w=>w[0]).join('');
 function plist(){
-let names=pzNames.filter(n=>n.toLowerCase().includes($('ps').value.trim().toLowerCase())&&(!$('pg').value||groups[$('pg').value](pzGet(n))));
+let names=scope.filter(n=>n.toLowerCase().includes($('ps').value.trim().toLowerCase())&&(!$('pg').value||groups[$('pg').value](pzGet(n))));
 $('pcnt').textContent=names.length;
-$('people').innerHTML=names.map(n=>{const d=pzGet(n);return `<button aria-current="${n===pn}" onclick="pick(${pzNames.indexOf(n)})"><i>${esc(initial(n))}</i><span>${esc(n)}${pzDirty.has(n)?' •':''}<em>${count(d,'ok')}/${14-count(d,'na')} aprobados · ${pzFinalState(d)}</em></span></button>`}).join('')||'Sin coincidencias';
+$('people').innerHTML=names.map(n=>{const d=pzGet(n);return `<button aria-current="${n===pn}" onclick="pick(${pzNames.indexOf(n)})"><i>${esc(initial(n))}</i><span>${esc(n)}${pzDirty.has(n)?' •':''}<em>${errors[n]?'Error':conflicts[n]?'Conciliar':!visibleData(n)?'Cargando…':count(d,'ok')+'/'+(14-count(d,'na'))+' aprobados · '+pzFinalState(d)}</em></span></button>`}).join('')||'Sin coincidencias';
 }
-function pick(i){pn=pzNames[i];$('pfilt').value='';draw();if(innerWidth<=850)$('profile').scrollIntoView()}
+function pick(i){if(!scope.includes(pzNames[i]))return;pn=pzNames[i];$('pfilt').value='';draw();if(innerWidth<=850)$('profile').scrollIntoView()}
 function filterGroup(i){$('ps').value='';$('pg').selectedIndex=i;plist();const first=$('people button');if(first)first.click()}
 function statusP(){
-$('pzStatus').textContent=(!localOK?'Error de almacenamiento local. ':pzDirty.has(pn)?'Guardado local · ':'')+(errors[pn]||(pending.has(pn)?'Sincronizando…':pzDirty.has(pn)?'Pendiente de sincronizar':cloud[pn]!==undefined?'Firebase conectado · Sin cambios pendientes':'Modo local · Sin conexión confirmada'))+(pzDirty.size?' · '+pzDirty.size+' sin sincronizar':'')
+  const todo=candidates().filter(n=>scope.includes(n)&&recovered[n]!==digest(legacy.data[n]));
+  const error=Object.values(errors)[0];
+  const state=!localOK?'🔴 Error de almacenamiento local':!navigator.onLine?'🟠 Sin conexión a Internet':
+    notice?(notice.startsWith('Error')?'🔴 ':'🟣 ')+notice:
+    error?'🔴 Error de sincronización · '+error:
+    pending.size?'🔵 Guardando cambios':
+    todo.length?'🟡 Revisiones locales por recuperar: '+todo.length:
+    pzDirty.size?'🟡 Cambios locales pendientes':
+    cached.size||!lastSync||scope.some(n=>cloud[n]===undefined)?'🟣 Recuperando información':'🟢 Sincronizado con Firebase';
+  $('pzStatus').textContent=state+' · Pendientes: '+pzDirty.size+' · Última confirmación: '+(lastSync?.toLocaleString()||'—');
+  $('pzResolve').hidden=!conflicts[pn]||cloud[pn]===undefined;
+
+  $('pzRecover').hidden=!todo.length;
+  $('pzRecover').disabled=!backupDone;
+  $('pzRecover').textContent='Recuperar '+todo.length+' revisiones locales'+(backupDone?'':' · Primero descarga el respaldo');
 }
 function draw(){
-const all=pzNames.map(pzGet),d=pzGet(pn),v=pzScore(d);
+statusP();plist();
+const loaded=scope.length>0&&scope.every(visibleData);
+const all=scope.map(pzGet),d=pzGet(pn),v=pzScore(d);
+document.querySelector('[onclick="pzExport()"]').disabled=!loaded;
+document.querySelector('#p-paz .actions').hidden=!visibleData(pn);
+if(!loaded)$('metrics').textContent=scope.length?(Object.keys(errors).length?'Consulta incompleta':'Cargando indicadores…'):'';
+else
 $('metrics').innerHTML=[['Por entregar o confirmar',all.reduce((s,x)=>s+left(x),0),'#ffd092',1],['Documentos por revisar',all.reduce((s,x)=>s+count(x,'rec'),0),'#91ceff',2],['Por corregir',all.reduce((s,x)=>s+count(x,'no'),0),'#ffaaba',3],['Docentes con firma',all.filter(groups.Firmado).length+' / '+all.length,'#62efdc',5]].map(([t,a,c,i])=>`<button style="--c:${c}" onclick="filterGroup(${i})"><strong>${a}</strong>${t}</button>`).join('');
-plist();
-$('profile').innerHTML=`<div><small>${pzFinalState(d).toUpperCase()}</small><h2>${esc(pn)}</h2><span class="sub">${count(d,'ok')} de ${14-count(d,'na')} aprobados · ${count(d,'na')} no aplican</span></div><div class="ring" style="--pct:${v||0}%" title="Cumplimiento ponderado"><b>${v===null?'—':Math.round(v)+'%'}</b></div>`;
+if(!visibleData(pn)){
+  $('profile').textContent=errors[pn]?'Error al consultar '+pn:scope.length?'Cargando '+pn+'…':notice;
+  for(const id of ['subjects','pzRows','pzFinal'])$(id).innerHTML='';
+  return;
+}
+$('profile').innerHTML=`<div><small>${conflicts[pn]?'VERSIÓN LOCAL · CONCILIAR':cloud[pn]==='null'&&!pzDirty.has(pn)?'SIN EXPEDIENTE EN FIREBASE':pzFinalState(d).toUpperCase()}</small><h2>${esc(pn)}</h2><span class="sub">${count(d,'ok')} de ${14-count(d,'na')} aprobados · ${count(d,'na')} no aplican</span></div><div class="ring" style="--pct:${v||0}%" title="Cumplimiento ponderado"><b>${v===null?'—':Math.round(v)+'%'}</b></div>`;
 $('subjects').textContent=Object.entries(datosIniciales).flatMap(([nivel,arr])=>arr.filter(x=>x.docente===pn).map(x=>nivel+' · '+x.materia)).join(' | ');
 prows();statusP();
-$('pzFinal').innerHTML=`<h3>Control final</h3><p class="sub">La firma requiere aprobar todas las asignaturas aplicables, justificar cada «No aplica» y completar los cuatro controles. En proceso suma medio punto al porcentaje.</p>`+Object.entries(flags).map(([k,t])=>`<label><input type="checkbox" ${d[k]?'checked':''} ${k==='firma'&&!pzReady(d)?'disabled':''} onchange="flagP('${k}',this.checked)"> ${t}</label>`).join('')+`<label>Fecha de revisión<input type="date" value="${esc(d.fecha)}" onchange="flagP('fecha',this.value)"></label>`;
+if(document.activeElement?.type==='date'&&$('pzFinal').contains(document.activeElement))return;
+$('pzFinal').innerHTML=`<h3>Control final</h3><p class="sub">La firma requiere aprobar todas las asignaturas aplicables, justificar cada «No aplica» y completar los cuatro controles. En proceso suma medio punto al porcentaje.</p>`+Object.entries(flags).map(([k,t])=>`<label><input type="checkbox" ${canEdit(pn)?"":"disabled"} ${d[k]?'checked':''} ${k==='firma'&&!pzReady(d)?'disabled':''} onchange="flagP('${k}',this.checked)"> ${t}</label>`).join('')+`<label>Fecha de revisión<input type="date" ${canEdit(pn)?"":"disabled"} data-old="${esc(d.fecha)}" data-name="${esc(pn)}" onblur="setTimeout(draw,0)" value="${esc(d.fecha)}" onchange="if(this.dataset.name===pn&&this.dataset.old===pzGet(pn).fecha)flagP('fecha',this.value);else alert('La fecha cambió. Revisa la nueva versión.')"></label>`;
 }
-function flagP(k,v){let d=pzGet(pn);d[k]=v;if(!pzReady(d))d.firma=false;commit()}
-function prows(){
+function flagP(k,v){if(!canEdit(pn))return draw();let d=pzGet(pn);d[k]=v;if(!pzReady(d))d.firma=false;commit()}
+function prows(){if(!visibleData(pn))return;
 let f=$('pfilt').value;
 $('pzRows').innerHTML=pzGet(pn).items.map((x,i)=>{
 if(f==='open'?x.state==='ok'||(x.state==='na'&&x.obs.trim()):f&&f!==x.state)return '';
-return `<div class="prow"><span class="pn">${String(i+1).padStart(2,'0')}</span><div class="copy"><b>${esc(pzCriteria[i][0])}</b><span class="sub">${esc(pzCriteria[i][1])}</span>${esc([x.date,x.via,x.obs].filter(Boolean).join(' · '))} ${/^https:\/\//i.test(x.link)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.link)+'">Ver evidencia ↗</a>':''}</div><button class="badge ${esc(x.state)}" onclick="editP(${i})">${pzStates[x.state]} ▾</button>${['sr','wait','ep','no'].includes(x.state)?`<button onclick="quickP(${i},'rec')">Recibir</button>`:x.state==='rec'?`<button onclick="quickP(${i},'ok')">Aprobar</button>`:''}</div>`
+return `<div class="prow"><span class="pn">${String(i+1).padStart(2,'0')}</span><div class="copy"><b>${esc(pzCriteria[i][0])}</b><span class="sub">${esc(pzCriteria[i][1])}</span>${esc([x.date,x.via,x.obs].filter(Boolean).join(' · '))} ${/^https:\/\//i.test(x.link)?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.link)+'">Ver evidencia ↗</a>':''}</div><button ${canEdit(pn)?"":"disabled"} class="badge ${esc(x.state)}" onclick="editP(${i})">${pzStates[x.state]} ▾</button>${!canEdit(pn)?'':['sr','wait','ep','no'].includes(x.state)?`<button onclick="quickP(${i},'rec')">Recibir</button>`:x.state==='rec'?`<button onclick="quickP(${i},'ok')">Aprobar</button>`:''}</div>`
 }).join('')||'<p style="padding:20px">Sin documentos en este filtro.</p>'
 }
 function todayP(){return new Date().toLocaleDateString('sv-SE',{timeZone:'America/Guayaquil'})}
-function quickP(i,state){const x=pzGet(pn).items[i];x.state=state;if(state==='rec')x.date=todayP();commit()}
-function editP(i){pi=i;let x=pzGet(pn).items[i];original=digest(x);$('pt').textContent=pzCriteria[i][0];$('pdesc').textContent=pzCriteria[i][1];$('perr').textContent='';
+function quickP(i,state){if(!canEdit(pn))return;pzGet(pn).firma=false;const x=pzGet(pn).items[i];x.state=state;if(state==='rec')x.date=todayP();commit()}
+function editP(i){if(!canEdit(pn))return;pi=i;let x=pzGet(pn).items[i];original=digest(x);$('pt').textContent=pzCriteria[i][0];$('pdesc').textContent=pzCriteria[i][1];$('perr').textContent='';
 for(let k of ['state','date','via','link','obs'])$('p'+k).value=x[k]||'';
 pauto(false);$('pd').showModal()}
 function pauto(fill=true){const s=$('pstate').value;if(fill&&['ok','rec','no'].includes(s)&&!$('pdate').value)$('pdate').value=todayP();$('preq').textContent=['no','na'].includes(s)?'· Obligatorio':''}
 $('pform').onsubmit=e=>{e.preventDefault();let d=pzGet(pn),x=d.items[pi];
-if(original!==digest(x))return $('perr').textContent='Este registro cambió. Cierra y vuelve a abrir para revisar.';
+if(!canEdit(pn)||original!==digest(x))return $('perr').textContent='Este registro cambió. Cierra y vuelve a abrir para revisar.';
 if(['no','na'].includes($('pstate').value)&&!$('pobs').value.trim())return $('perr').textContent='Escribe el motivo para continuar.';
 for(let k of ['state','date','via','link','obs'])x[k]=$('p'+k).value.trim();
 if(original!==digest(x))d.firma=false;
 $('pd').close();commit()};
 
 
-function pzConnect(){if(pzConnect.done||!window.fb)return;pzConnect.done=true;
-const {db,doc,onSnapshot}=window.fb;
-pzNames.forEach(n=>onSnapshot(doc(db,'checklistIntegral','paz_q1_2026_'+encodeURIComponent(n)),snap=>{
-if(snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;
-const d=snap.exists()?snap.data():null;
-cloud[n]=digest(d);
-if(!pzDirty.has(n)&&d?.items?.length===14){pzData[n]=d;base[n]=cloud[n];pzLocal();draw()}
-else if(!d&&!pzDirty.has(n)){base[n]='null'}
-statusP()
-},e=>{errors[n]='Firebase no disponible · '+e.code;statusP()}))}
-async function pzSave(){
-const n=pn;if(pending.has(n))return;
-if(!window.fb||cloud[n]===undefined){$('pzStatus').textContent='Sin conexión confirmada a Firebase. '+(localOK?'Se mantiene el registro local.':'No se pudo guardar.');return}
-if(!pzDirty.has(n)){statusP();return}
-const {db,doc,runTransaction}=window.fb,payload=JSON.parse(JSON.stringify(pzGet(n))),old=base[n]??'null';
-pending.add(n);delete errors[n];statusP();
-try{const ref=doc(db,'checklistIntegral','paz_q1_2026_'+encodeURIComponent(n));
-await runTransaction(db,async tx=>{let s=await tx.get(ref);let remote=digest(s.exists()?s.data():null);
-if(remote!==old&&remote!==digest(payload))throw Error('conflict');tx.set(ref,payload)});
-base[n]=digest(payload);if(base[n]===digest(pzGet(n)))pzDirty.delete(n);pzLocal()
-}catch(e){errors[n]=e.message==='conflict'?'Existe otra versión en Firebase. Se conservan ambas. Exporta la local antes de conciliar.':'Sin sincronizar · '+(e.code||'Revisa la conexión')}
-finally{pending.delete(n);plist();statusP()}}
+
 function pmsg(){const d=pzGet(pn),lines=d.items.flatMap((x,i)=>['sr','wait','ep','no'].includes(x.state)?['• '+pzCriteria[i][0]+' — '+({sr:'confirmar entrega',wait:'pendiente de entrega',ep:'completar',no:'corregir'}[x.state])+(x.obs?' · '+x.obs:'')]:[]);
 let msg='Buen día, '+pn+'.\n'+(lines.length?'Para el Paz y Salvo del primer quimestre, por favor revisa estos pendientes antes del 20 de diciembre a las 08:00.\n'+lines.join('\n'):'No hay entregas pendientes de tu parte. Estado del expediente: '+pzFinalState(d)+'.')+'\nMuchas gracias por tu apoyo.';
 navigator.clipboard?.writeText(msg).then(()=>toast('Mensaje copiado','success')).catch(()=>showMsg(msg));if(!navigator.clipboard)showMsg(msg)}
@@ -928,12 +1178,14 @@ function showMsg(msg){$('pmtext').value=msg;$('pm').showModal();$('pmtext').sele
 function pprint(){const d=pzGet(pn);$('paper').innerHTML=`<h2>Hope Christian Academy · Paz y Salvo</h2>Primer quimestre 2026–2027 · ${esc(pn)} · ${esc(d.fecha)}<p>${pzFinalState(d)} · Cumplimiento ${pzFmt(pzScore(d))}</p>`+d.items.map((x,i)=>`<p><b>${i+1}. ${esc(pzCriteria[i][0])}</b> — ${esc([pzStates[x.state],x.date,x.via,x.obs,x.link].filter(Boolean).join(' · '))}</p>`).join('')+'<p>'+Object.entries(flags).map(([k,t])=>t+(d[k]?' ✓':' ☐')).join(' · ')+'</p><br><br>Docente __________________　 Coordinación __________________';window.print()}
 function pzExport(){
 let rows=[['Docente','Cumplimiento %','Estado final','Fecha revisión',...Object.values(flags),'Documento','Estado','Recepción','Medio','Evidencia','Observaciones']];
-for(let n of pzNames){let d=pzGet(n);d.items.forEach((x,i)=>rows.push([n,pzScore(d),pzFinalState(d),d.fecha,...Object.keys(flags).map(k=>d[k]?'Sí':'No'),pzCriteria[i][0],pzStates[x.state],x.date,x.via,x.link,x.obs]))}
+for(let n of scope){let d=pzGet(n);d.items.forEach((x,i)=>rows.push([n,pzScore(d),pzFinalState(d),d.fecha,...Object.keys(flags).map(k=>d[k]?'Sí':'No'),pzCriteria[i][0],pzStates[x.state],x.date,x.via,x.link,x.obs]))}
 if(window.XLSX){let wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((t,i)=>({wch:i===0||i>=9?34:19}));ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,'Entregas');XLSX.writeFile(wb,'HCA_Paz_y_Salvo.xlsx');return}
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n')],{type:'text/csv'}));a.download='HCA_Paz_y_Salvo.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 $('waves').innerHTML=Array.from({length:45},(_,i)=>`<path d="M0 ${160+i} C220 ${220-i*4} 350 ${-70+i*6} 505 ${75+i*2} S665 ${-10+i*4} 740 ${30+i}" fill="none" stroke="#50ede2" opacity=".28" stroke-width=".8"/>`).join('');
 $('pstate').innerHTML=Object.entries(pzStates).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
 $('pfilt').innerHTML='<option value="">Todos los documentos</option><option value="open">Pendientes de cierre</option>'+$('pstate').innerHTML;
-draw();window.addEventListener('firebase-ready',pzConnect);if(window.fb)pzConnect();
+function publicLinkP(){$('publicP').hidden=Date.now()>=Date.parse('2026-12-25T05:00:00Z')}
+publicLinkP();setInterval(publicLinkP,60000);
+draw();window.addEventListener('load',()=>{if(!window.fb)pzConnect()});window.addEventListener('firebase-ready',pzConnect);if(window.fb)pzConnect();
 
 </script></body></html>

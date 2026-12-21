@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Retain the deployed permissions of the other academic modules.
+    match /checklistIntegral/{id} {
+      allow read, write: if !id.matches('paz_q1_2026_.*');
+    }
+    match /pazResumenQ12026/{id} {
+      function open() {
+        return request.time < timestamp.date(2026,12,25) + duration.value(5,'h');
+      }
+      allow read: if open();
+      allow create, update: if open() && request.auth != null
+        && get(/databases/$(database)/documents/pazAccesos/$(request.auth.uid)).data.coordinacion == true
+        && request.resource.data.keys().hasOnly(['nombre','porcentaje','aprobados'])
+        && request.resource.data.nombre is string
+        && request.resource.data.aprobados is int && request.resource.data.aprobados in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
+        && (request.resource.data.porcentaje == null || (request.resource.data.porcentaje is int
+          && request.resource.data.porcentaje >= 0 && request.resource.data.porcentaje <= 100));
+    }
+    match /pazAccesos/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+    match /checklistIntegral/{id} {
+      function paz() {
+        return request.auth != null && id.matches('paz_q1_2026_.+');
+      }
+      function acceso() {
+        return get(/databases/$(database)/documents/pazAccesos/$(request.auth.uid)).data;
+      }
+      function coord() {
+        return acceso().get('coordinacion',false) == true;
+      }
+      allow get: if paz() && (coord() || acceso().get('expediente','') == id);
+      allow create, update: if paz() && coord()
+        && request.resource.data.items is list && request.resource.data.items.size() == 14;
+    }
+  }
+}
