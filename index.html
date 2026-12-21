@@ -289,7 +289,9 @@ body:has(#p-paz.active) .tabs{flex-wrap:nowrap;overflow:auto}body:has(#p-paz.act
 <label>Estado<select id="pstate" onchange="pauto()"></select></label>
 <div class="pf"><label>Fecha de recepción<input type="date" id="pdate"></label><label>Medio de entrega<select id="pvia"><option value="">Sin especificar</option><option>Runachay</option><option>Drive</option><option>Físico</option><option>Correo</option><option>Otro</option></select></label></div>
 <label>Enlace al documento o carpeta<input type="url" id="plink" placeholder="https://…" pattern="https://.+" title="Utilice un enlace https://"></label>
-<label>Observaciones <span id="preq"></span><textarea rows="3" id="pobs" placeholder="Indica el curso, la materia y el ajuste necesario."></textarea></label>
+<label>Observaciones privadas <span id="preq"></span><textarea rows="3" id="pobs" placeholder="Indica el curso, la materia y el ajuste necesario."></textarea></label>
+<label>Indicación pública para documentos pendientes<select id="phint"></select></label>
+<p class="sub" id="hintPreview"></p>
 <p id="perr" role="alert"></p><button class="primary">Guardar registro</button></form></dialog>
 <dialog id="pm"><h3>Mensaje al docente</h3><textarea id="pmtext" rows="10" readonly></textarea><button onclick="$('pm').close()">Cerrar</button></dialog>
 </div>
@@ -851,6 +853,42 @@ const pzCriteria = [
 ['Evaluaciones diagnósticas','Evaluaciones cargadas y matriz de resultados completa.']];
 const pzNames=[...new Set(Object.values(datosIniciales).flat().map(x=>x.docente))].sort((a,b)=>a.localeCompare(b,'es'));
 const pzStates={sr:'Sin revisar',wait:'Sin entregar',rec:'Por revisar',ep:'En proceso',no:'Corregir',ok:'Aprobado',na:'No aplica'};
+const hintLabels=[
+ 'Sin indicación adicional',
+ 'Revisa las fechas, incluye el objetivo de la clase y completa la planificación.',
+ 'Registra las notas de los proyectos pendientes.',
+ 'Revisa que el tercer parcial incluya las seis semanas.',
+ 'Completa la planificación de las semanas pendientes.',
+ 'Completa las calificaciones pendientes en Runachay.',
+ 'Carga la matriz de notas con los resultados por pregunta y destreza.',
+ 'Incluye la semana 6 del tercer parcial.',
+ 'Completa las semanas 5 y 6 del tercer parcial.',
+ 'Completa las semanas del tercer parcial en el PCA y revisa las semanas 5 y 6 del PUD.',
+ 'Continúa con el proyecto y registra los avances.',
+ 'Revisa los ajustes con Coordinación antes de volver a entregar.',
+ 'Sube el documento pendiente para que podamos revisarlo.',
+ 'Completa los apartados pendientes y avisa a Coordinación.',
+ 'Recibido. Coordinación revisará el documento.',
+ 'Revisa las fechas y el objetivo de cada clase.',
+ 'Completa el registro de evidencias.'
+];
+// Only a preset number leaves the private record, never free text.
+function publicHint(item,i){
+  const {state,obs,hint}=item;
+  if(['ok','na','sr'].includes(state))return 0;
+  if(Number.isInteger(hint)&&hint>=0&&hint<hintLabels.length)return hint;
+  const note=obs.toLowerCase();
+  if(i===0&&/nota.*proyecto/.test(note))return 2;
+  if(i===0&&/nota|listos/.test(note))return 5;
+  if(i===2&&state==='wait')return 6;
+  if(i===3&&/parcial 3/.test(note))return /pud.*5 y 6/.test(note)?9:3;
+  if(i===4&&/objetivo/.test(note))return 1;
+  if(i===4&&/5 y 6/.test(note))return 8;
+  if(i===4&&/semana 6/.test(note))return 7;
+  if(i===4&&/semanas faltantes/.test(note))return 4;
+  if(i===7&&/avanzando/.test(note))return 10;
+  return ({no:11,wait:12,ep:13,rec:14})[state]||0;
+}
 const pzData={}, pzDirty=new Set(), pzKey='hca_paz_q1_2026_v1';
 function pzBlank(){return {items:pzCriteria.map(()=>({state:'sr',obs:''})),conclusiones:false,recomendaciones:false,compromisos:false,entrega:false,firma:false,fecha:''}}
 function pzGet(n){return pzData[n]||(pzData[n]=pzBlank())}
@@ -969,7 +1007,7 @@ async function saveOne(n){
         const score=pzScore(payload);
         tx.set(api.doc(api.db,'pazResumenQ12026',pzId(n)),{
           nombre:n,porcentaje:score===null?null:Math.round(score),aprobados:count(payload,'ok'),
-          estados:payload.items.map(item=>item.state)
+          estados:payload.items.map(item=>item.state),indicaciones:payload.items.map(publicHint)
         });
       }
     });
@@ -1161,12 +1199,22 @@ function todayP(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Americ
 function quickP(i,state){if(!canEdit(pn))return;pzGet(pn).firma=false;const x=pzGet(pn).items[i];x.state=state;if(state==='rec')x.date=todayP();commit()}
 function editP(i){if(!canEdit(pn))return;pi=i;let x=pzGet(pn).items[i];original=digest(x);$('pt').textContent=pzCriteria[i][0];$('pdesc').textContent=pzCriteria[i][1];$('perr').textContent='';
 for(let k of ['state','date','via','link','obs'])$('p'+k).value=x[k]||'';
+$('phint').value=x.hint??'';
 pauto(false);$('pd').showModal()}
-function pauto(fill=true){const s=$('pstate').value;if(fill&&['ok','rec','no'].includes(s)&&!$('pdate').value)$('pdate').value=todayP();$('preq').textContent=['no','na'].includes(s)?'· Obligatorio':''}
+function previewHint(){
+ const state=$('pstate').value;
+ $('phint').disabled=['ok','na','sr'].includes(state);
+ const hint=$('phint').value===''?undefined:Number($('phint').value);
+ $('hintPreview').textContent='Vista pública · '+hintLabels[publicHint({state,obs:$('pobs').value,hint},pi)];
+}
+$('phint').innerHTML='<option value="">Automática según estado y observación</option>'+hintLabels.map((label,i)=>`<option value="${i}">${label}</option>`).join('');
+$('phint').onchange=$('pobs').oninput=previewHint;
+function pauto(fill=true){const s=$('pstate').value;if(fill&&['ok','rec','no'].includes(s)&&!$('pdate').value)$('pdate').value=todayP();$('preq').textContent=['no','na'].includes(s)?'· Obligatorio':'';previewHint()}
 $('pform').onsubmit=e=>{e.preventDefault();let d=pzGet(pn),x=d.items[pi];
 if(!canEdit(pn)||original!==digest(x))return $('perr').textContent='Este registro cambió. Cierra y vuelve a abrir para revisar.';
 if(['no','na'].includes($('pstate').value)&&!$('pobs').value.trim())return $('perr').textContent='Escribe el motivo para continuar.';
 for(let k of ['state','date','via','link','obs'])x[k]=$('p'+k).value.trim();
+if($('phint').disabled||$('phint').value==='')delete x.hint;else x.hint=Number($('phint').value);
 if(original!==digest(x))d.firma=false;
 $('pd').close();commit()};
 

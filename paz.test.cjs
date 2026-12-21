@@ -47,8 +47,9 @@ async function run(){
  const summary=sdk.doc(guest,'pazResumenQ12026',id);
  await assertFails(sdk.setDoc(summary,{nombre:n,porcentaje:0,aprobados:0}));
  const val=(await sdk.getDocFromServer(summary)).data();
- assert.deepEqual(val,{nombre:n,porcentaje:50,aprobados:7,estados:[...Array(7).fill('ok'),...Array(7).fill('sr')]});
+ assert.deepEqual(val,{nombre:n,porcentaje:50,aprobados:7,estados:[...Array(7).fill('ok'),...Array(7).fill('sr')],indicaciones:Array(14).fill(0)});
  const adminSummary=sdk.doc(a.db,'pazResumenQ12026',id);
+ await assertFails(sdk.setDoc(adminSummary,{...val,indicaciones:Array(14).fill('texto privado')}));
  await assertFails(sdk.setDoc(adminSummary,{...val,obs:'privado'}));
  await assertFails(sdk.setDoc(adminSummary,{...val,estados:Array(14).fill('texto privado')}));
  console.log('OK public read only');

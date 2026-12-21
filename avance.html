@@ -19,6 +19,14 @@ li span{background:#eff3f8;font-weight:600;border-radius:12px;padding:4px 9px;fo
 .ok{color:#05624b;background:#d9f9ec}.no,.wait{color:#912d2d;background:#ffe9e8}
 .ep,.rec{color:#744606;background:#fff1cf}.na{color:#594397;background:#f2edff}
 @media(max-width:420px){article{padding:14px}li span{font-size:12px;padding:4px 6px}}
+.note{grid-column:1/-1;margin:0;color:#34516e;line-height:1.5;border-left:3px solid #42b8aa;padding-left:10px}
+.cheer{display:flex;align-items:center;gap:16px;padding:12px;border-radius:14px;background:#e9f8f5;margin:14px 0 0}
+.cheer b{font-size:clamp(16px,3vw,20px);line-height:1.2;color:#075957}
+.cheer p{font-size:14px;line-height:1.4;margin:6px 0 0}
+.capy{width:clamp(90px,25vw,150px);aspect-ratio:1;flex:none;border-radius:12px;background:url(capi.jpg) 0 0/200% 200%}
+.phase1 .capy{background-position:100% 0}.phase2 .capy{background-position:0 100%}.phase3 .capy{background-position:100% 100%}
+.phase3{background:#fff3c9}.phase3 b{color:#724000}
+@media(max-width:380px){.cheer{padding:8px;gap:9px}.cheer p{font-size:13px}}
 </style>
 <header><section><small>HOPE CHRISTIAN ACADEMY · Q1</small><h1>Paz y Salvo</h1>
 <p>Consulta de avance docente</p><p>Disponible hasta el 24 de diciembre de 2026 a las 23:59, hora de Ecuador continental.</p></section></header>
@@ -48,6 +56,39 @@ const titles=['Insumos en Runachay','Exámenes quimestrales','Notas de evaluacio
  'Plan de contingencia','Fichas de reuniones con padres y plan de mejora','Actas de juntas de curso',
  'Refuerzo','Ficha informe individual de aprendizaje','Evaluaciones diagnósticas'];
 const labels={sr:'Sin revisar',wait:'Sin entregar',rec:'Por revisar',ep:'En proceso',no:'Corregir',ok:'Aprobado',na:'No aplica'};
+const hintLabels=[
+ 'Sin indicación adicional',
+ 'Revisa las fechas, incluye el objetivo de la clase y completa la planificación.',
+ 'Registra las notas de los proyectos pendientes.',
+ 'Revisa que el tercer parcial incluya las seis semanas.',
+ 'Completa la planificación de las semanas pendientes.',
+ 'Completa las calificaciones pendientes en Runachay.',
+ 'Carga la matriz de notas con los resultados por pregunta y destreza.',
+ 'Incluye la semana 6 del tercer parcial.',
+ 'Completa las semanas 5 y 6 del tercer parcial.',
+ 'Completa las semanas del tercer parcial en el PCA y revisa las semanas 5 y 6 del PUD.',
+ 'Continúa con el proyecto y registra los avances.',
+ 'Revisa los ajustes con Coordinación antes de volver a entregar.',
+ 'Sube el documento pendiente para que podamos revisarlo.',
+ 'Completa los apartados pendientes y avisa a Coordinación.',
+ 'Recibido. Coordinación revisará el documento.',
+ 'Revisa las fechas y el objetivo de cada clase.',
+ 'Completa el registro de evidencias.'
+];
+
+function cheer(row){
+ const complete=row.estados.includes('ok')&&row.estados.every(s=>s==='ok'||s==='na');
+ const phase=complete?3:row.porcentaje>=70?2:row.porcentaje>=30?1:0;
+ const [title,text]=[
+   ['Profe, ¡vamos paso a paso!',row.porcentaje==null?'El profe Capi ya abrió el cuaderno. Aquí verás las novedades de Coordinación.':'Un documento a la vez. ¡El profe Capi te acompaña!'],
+   ['Cafecito y seguimos ☕','¡Qué bien vas, profe! Cada documento aprobado merece un sorbito.'],
+   ['¡Ya se ve la meta!','El profe Capi ya se puso la vincha. ¡Vamos con ese último tramo!'],
+   ['¡Felicitaciones, profe! 🎉','¡Todos tus documentos aplicables están aprobados! El profe Capi pidió confeti y se le fue la mano. Gracias por tu dedicación.']
+ ][phase];
+ const box=el('div',''),photo=el('div',''),copy=el('div','');
+ box.className='cheer phase'+phase;photo.className='capy';photo.setAttribute('aria-hidden','true');
+ copy.append(el('b',title),el('p',text));box.append(photo,copy);return box;
+}
 let stop;
 function closeView(){stop?.();list.replaceChildren();status.textContent='Finalizó el período de consulta pública.'}
 function el(tag,value){const item=document.createElement(tag);item.textContent=value;return item}
@@ -76,8 +117,15 @@ else{
          const code=row.estados[i],line=el('li',''),badge=el('span',labels[code]||'Sin datos');
          badge.className=code;
          line.append(el('div',(i+1)+'. '+title),badge);items.append(line);
+         const hint=row.indicaciones?.[i];
+         if(['ep','no','wait','rec'].includes(code)&&Number.isInteger(hint)&&hint>0&&hintLabels[hint]){
+           const note=el('p',hintLabels[hint]);note.className='note';line.append(note);
+         }
        });
-       details.append(summary,items);card.append(details);
+       const message=cheer(row);
+       if(message.classList.contains('phase3')){message.style.gridColumn='1/-1';card.append(message)}
+       else details.append(message);
+       details.prepend(summary);details.append(items);card.append(details);
      }
      list.append(card);
    }
