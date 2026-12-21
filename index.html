@@ -968,7 +968,8 @@ async function saveOne(n){
       if(publish){
         const score=pzScore(payload);
         tx.set(api.doc(api.db,'pazResumenQ12026',pzId(n)),{
-          nombre:n,porcentaje:score===null?null:Math.round(score),aprobados:count(payload,'ok')
+          nombre:n,porcentaje:score===null?null:Math.round(score),aprobados:count(payload,'ok'),
+          estados:payload.items.map(item=>item.state)
         });
       }
     });

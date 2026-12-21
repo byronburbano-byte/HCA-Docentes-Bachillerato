@@ -47,7 +47,10 @@ async function run(){
  const summary=sdk.doc(guest,'pazResumenQ12026',id);
  await assertFails(sdk.setDoc(summary,{nombre:n,porcentaje:0,aprobados:0}));
  const val=(await sdk.getDocFromServer(summary)).data();
- assert.deepEqual(val,{nombre:n,porcentaje:50,aprobados:7});
+ assert.deepEqual(val,{nombre:n,porcentaje:50,aprobados:7,estados:[...Array(7).fill('ok'),...Array(7).fill('sr')]});
+ const adminSummary=sdk.doc(a.db,'pazResumenQ12026',id);
+ await assertFails(sdk.setDoc(adminSummary,{...val,obs:'privado'}));
+ await assertFails(sdk.setDoc(adminSummary,{...val,estados:Array(14).fill('texto privado')}));
  console.log('OK public read only');
  console.log('OK realtime, observations, 50%, switching');
  await b.startP(null);const c=session('b');await c.login();await until(()=>c.text('profile').includes('50%'));

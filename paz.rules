@@ -12,7 +12,9 @@ service cloud.firestore {
       allow read: if open();
       allow create, update: if open() && request.auth != null
         && get(/databases/$(database)/documents/pazAccesos/$(request.auth.uid)).data.coordinacion == true
-        && request.resource.data.keys().hasOnly(['nombre','porcentaje','aprobados'])
+        && request.resource.data.keys().hasOnly(['nombre','porcentaje','aprobados','estados'])
+        && request.resource.data.estados is list && request.resource.data.estados.size() == 14
+        && request.resource.data.estados.hasOnly(['ok','sr','wait','rec','ep','no','na'])
         && request.resource.data.nombre is string
         && request.resource.data.aprobados is int && request.resource.data.aprobados in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
         && (request.resource.data.porcentaje == null || (request.resource.data.porcentaje is int
