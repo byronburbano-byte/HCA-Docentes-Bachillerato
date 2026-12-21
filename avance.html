@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Paz y Salvo · Hope Christian Academy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff5fa;color:#10284b;font:16px system-ui,sans-serif}
+header{background:radial-gradient(ellipse at top right,#086b70,transparent 65%),#0a1936;color:white;padding:42px 6% 56px}
+section,main{max-width:770px;margin:auto}small{color:#77f3db;letter-spacing:2px;font-weight:700}
+h1{font-size:clamp(34px,7vw,56px);margin:12px 0 4px;letter-spacing:-2px}p{margin:8px 0}
+main{width:92%;margin-top:-32px;padding-bottom:36px}article,#state,button{background:white;padding:18px 20px;border-radius:16px;box-shadow:0 5px 16px #1936590b;margin:0 0 10px}
+article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}strong{font-size:24px;color:#08736b}
+span,#state{color:#485d75;font-size:14px}progress{width:100%;accent-color:#06857b;height:9px}
+button{color:#065e5a;border:1px solid #088679;font-weight:bold;cursor:pointer}
+</style>
+<header><section><small>HOPE CHRISTIAN ACADEMY · Q1</small><h1>Paz y Salvo</h1>
+<p>Consulta de avance docente</p><p>Disponible hasta el 24 de diciembre de 2026 a las 23:59, hora de Ecuador continental.</p></section></header>
+<main><button hidden id="backup">Descargar respaldo local JSON</button><div id="state" role="status">Consultando Firebase…</div><div id="list"></div></main>
+<script>
+const btn=document.getElementById('backup');
+btn.hidden=location.hash!=='#respaldo';
+btn.onclick=()=>{
+ const raw=localStorage.getItem('hca_paz_q1_2026_v1');
+ if(!raw)return alert('Sin datos locales');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+ a.download='HCA-Paz-local-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+};
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {getFirestore,collection,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+const db=getFirestore(initializeApp({
+  apiKey:"AIzaSyB_dr7k31pU7QDYH9_D9pUUVDCP1gtNgH4",authDomain:"hca-docentes-bachillerato.firebaseapp.com",
+  projectId:"hca-docentes-bachillerato",storageBucket:"hca-docentes-bachillerato.firebasestorage.app",
+  messagingSenderId:"467975526022",appId:"1:467975526022:web:e1b3c2a463df36e5246307"}));
+const list=document.getElementById('list'),status=document.getElementById('state');
+const end=Date.parse('2026-12-25T05:00:00Z');
+let stop;
+function closeView(){stop?.();list.replaceChildren();status.textContent='Finalizó el período de consulta pública.'}
+function el(tag,value){const item=document.createElement(tag);item.textContent=value;return item}
+if(Date.now()>=end)closeView();
+else{
+ stop=onSnapshot(collection(db,'pazResumenQ12026'),{includeMetadataChanges:true},snap=>{
+   if(Date.now()>=end)return closeView();
+   if(snap.metadata.fromCache){status.textContent='Esperando confirmación de Firebase…';return}
+   const rows=snap.docs.map(x=>x.data()).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+   status.textContent=rows.length?'Solo lectura · '+rows.length+' docentes · Actualización en tiempo real':'Sin revisiones publicadas';
+   list.replaceChildren();
+   for(const row of rows){
+     const card=el('article',''),bar=el('progress','');
+     bar.max=100;bar.value=row.porcentaje??0;bar.setAttribute('aria-label','Avance');
+     card.append(el('b',row.nombre),el('strong',row.porcentaje==null?'—':row.porcentaje+'%'),
+       el('span',row.aprobados==null?'Sin revisión registrada':row.aprobados+' aprobados'));
+     if(row.porcentaje!=null)card.append(bar);
+     list.append(card);
+   }
+ },()=>{list.replaceChildren();status.textContent='Consulta no disponible. Comprueba tu conexión o la fecha de cierre.'});
+ setInterval(()=>{if(Date.now()>=end)closeView()},1000);
+ document.addEventListener('visibilitychange',()=>{if(Date.now()>=end)closeView()});
+}
+</script></html>
