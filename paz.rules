@@ -1,17 +1,29 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Retain the deployed permissions of the other academic modules.
+    function institutional() {
+      return request.auth != null
+        && request.auth.token.get('email_verified',false) == true
+        && request.auth.token.get('email','').lower().matches('^[^@ ]+@hopeacademy[.]edu[.]ec$');
+    }
+    function coord() {
+      return institutional()
+        && exists(/databases/$(database)/documents/pazAccesos/$(request.auth.uid))
+        && get(/databases/$(database)/documents/pazAccesos/$(request.auth.uid)).data.get('coordinacion',false) == true;
+    }
+    match /pazAccesos/{uid} {
+      allow get: if institutional() && request.auth.uid == uid;
+    }
     match /checklistIntegral/{id} {
-      allow read, write: if !id.matches('paz_q1_2026_.*');
+      allow get: if coord();
+      allow create, update: if coord() && (id in ['estadoActual','registros']
+        || (id.matches('paz_q1_2026_.+') && request.resource.data.items is list
+            && request.resource.data.items.size() == 14));
     }
     match /pazResumenQ12026/{id} {
-      function open() {
-        return request.time < timestamp.date(2026,12,25) + duration.value(5,'h');
-      }
-      allow read: if open();
-      allow create, update: if open() && request.auth != null
-        && get(/databases/$(database)/documents/pazAccesos/$(request.auth.uid)).data.coordinacion == true
+      allow read: if institutional();
+      allow create, update: if coord()
+        && request.resource.data.keys().hasAll(['nombre','porcentaje','aprobados','estados','indicaciones'])
         && request.resource.data.keys().hasOnly(['nombre','porcentaje','aprobados','estados','indicaciones'])
         && request.resource.data.indicaciones is list && request.resource.data.indicaciones.size() == 14
         && request.resource.data.indicaciones.hasOnly([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16])
@@ -21,23 +33,6 @@ service cloud.firestore {
         && request.resource.data.aprobados is int && request.resource.data.aprobados in [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14]
         && (request.resource.data.porcentaje == null || (request.resource.data.porcentaje is int
           && request.resource.data.porcentaje >= 0 && request.resource.data.porcentaje <= 100));
-    }
-    match /pazAccesos/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
-    }
-    match /checklistIntegral/{id} {
-      function paz() {
-        return request.auth != null && id.matches('paz_q1_2026_.+');
-      }
-      function acceso() {
-        return get(/databases/$(database)/documents/pazAccesos/$(request.auth.uid)).data;
-      }
-      function coord() {
-        return acceso().get('coordinacion',false) == true;
-      }
-      allow get: if paz() && (coord() || acceso().get('expediente','') == id);
-      allow create, update: if paz() && coord()
-        && request.resource.data.items is list && request.resource.data.items.size() == 14;
     }
   }
 }

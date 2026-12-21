@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cumplimiento Docentes 2026-2027 - Hope Christian Academy (Integral)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -163,7 +164,73 @@ body:has(#p-paz.active) .tabs{flex-wrap:nowrap;overflow:auto}body:has(#p-paz.act
 @media print{body:has(#p-paz.active){background:white}body:has(#p-paz.active)>*:not(#paper){display:none!important}body:has(#p-paz.active) #paper{display:block;font:11pt/1.5 Arial;color:black;overflow-wrap:anywhere}#paper p{padding:6px;border-bottom:1px solid #ccc;break-inside:avoid}}
 </style>
 </head>
-<body><div id="paper"></div>
+<body>
+<style>
+body:not(.admin)>.container,body:not(.admin)>.modal,body:not(.admin)>#paper,[hidden]{display:none!important}
+#gate{margin:8vh auto;width:min(92%,440px);padding:32px;border-radius:22px;background:#0c2542;color:#fff;font:16px/1.45 system-ui;box-shadow:0 18px 52px #07243730}
+#gate small{color:#79f3d7;font-weight:bold;letter-spacing:2px}
+#gate h1{margin:10px 0;font:bold 28px system-ui;color:white}
+#gate input,#gate button,#account button{font:inherit;border-radius:10px;padding:12px;border:0}
+#gate input{width:100%;margin:5px 0 14px;color:#10284b;background:white;box-sizing:border-box}
+#gate button,#account button{cursor:pointer;font-weight:650;background:#65f1d7;color:#082642}
+#gate button{width:100%;margin:4px 0}
+#gate .secondary{background:#173c60;color:white}
+#gate button:disabled{opacity:.55}
+#gate p{margin:12px 0;font-size:14px;color:#ddf2ff}
+#gate #loginStatus{color:#ffdfaa}
+#account{background:#081a31;color:#fff;padding:8px 3%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:14px system-ui}
+#account span{flex:1;overflow-wrap:anywhere}#account button{padding:7px 12px}
+</style>
+<section id="gate">
+ <small>HOPE CHRISTIAN ACADEMY</small>
+ <h1>Acceso institucional</h1>
+ <p>Usa tu correo @hopeacademy.edu.ec. Si es tu primera visita, elige una contraseña y pulsa «Crear cuenta».</p>
+ <form id="pzLogin">
+  <label>Correo institucional<input type="email" required id="pzEmail" placeholder="nombre@hopeacademy.edu.ec" autocomplete="username"></label>
+  <label>Contraseña<input type="password" required id="pzPass" autocomplete="current-password"></label>
+  <button disabled id="loginSubmit">Entrar</button>
+  <button disabled class="secondary" type="button" id="register">Crear cuenta</button>
+  <button disabled class="secondary" type="button" id="pzReset">Recuperar contraseña</button>
+ </form>
+ <div id="verification" hidden>
+  <button id="confirmEmail">Ya verifiqué mi correo</button>
+  <button class="secondary" id="resend">Enviar correo de verificación</button>
+  <button class="secondary" id="switchAccount">Usar otra cuenta</button>
+ </div>
+ <p id="loginStatus" role="status">Conectando con Firebase…</p>
+</section>
+<div id="account" hidden><span id="identity"></span><button hidden id="toggleView">Ver como docente</button><button id="pzLogout">Cerrar sesión</button></div>
+<div id="faculty" hidden></div>
+<template id="facultyTemplate"><style>
+*{box-sizing:border-box}:host{display:block;margin:0;background:#eff5fa;color:#10284b;font:16px system-ui,sans-serif}
+header{background:radial-gradient(ellipse at top right,#086b70,transparent 65%),#0a1936;color:white;padding:42px 6% 56px}
+section,main{max-width:770px;margin:auto}small{color:#77f3db;letter-spacing:2px;font-weight:700}
+h1{font-size:clamp(34px,7vw,56px);margin:12px 0 4px;letter-spacing:-2px}p{margin:8px 0}
+main{width:92%;margin-top:-32px;padding-bottom:36px}article,#state,button{background:white;padding:18px 20px;border-radius:16px;box-shadow:0 5px 16px #1936590b;margin:0 0 10px}
+article{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}strong{font-size:24px;color:#08736b}
+span,#state{color:#485d75;font-size:14px}progress{width:100%;accent-color:#06857b;height:9px}
+button{color:#065e5a;border:1px solid #088679;font-weight:bold;cursor:pointer}
+details{grid-column:1/-1;border-top:1px solid #dce6f1;margin-top:6px}
+summary{padding:13px 0 2px;cursor:pointer;color:#06665f;font-weight:650}
+ol{padding:0;list-style:none;margin:12px 0 0}
+li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:11px 0;border-top:1px solid #edf2f7;font-size:14px}
+li span{background:#eff3f8;font-weight:600;border-radius:12px;padding:4px 9px;font-size:13px}
+.ok{color:#05624b;background:#d9f9ec}.no,.wait{color:#912d2d;background:#ffe9e8}
+.ep,.rec{color:#744606;background:#fff1cf}.na{color:#594397;background:#f2edff}
+@media(max-width:420px){article{padding:14px}li span{font-size:12px;padding:4px 6px}}
+.note{grid-column:1/-1;margin:0;color:#34516e;line-height:1.5;border-left:3px solid #42b8aa;padding-left:10px}
+.cheer{display:flex;align-items:center;gap:16px;padding:12px;border-radius:14px;background:#e9f8f5;margin:14px 0 0}
+.cheer b{font-size:clamp(16px,3vw,20px);line-height:1.2;color:#075957}
+.cheer p{font-size:14px;line-height:1.4;margin:6px 0 0}
+.capy{width:clamp(90px,25vw,150px);aspect-ratio:1;flex:none;border-radius:12px;background:url(capi.jpg) 0 0/200% 200%}
+.phase1 .capy{background-position:100% 0}.phase2 .capy{background-position:0 100%}.phase3 .capy{background-position:100% 100%}
+.phase3{background:#fff3c9}.phase3 b{color:#724000}
+@media(max-width:380px){.cheer{padding:8px;gap:9px}.cheer p{font-size:13px}}
+</style>
+<header><section><small>HOPE CHRISTIAN ACADEMY · Q1</small><h1>Paz y Salvo</h1><p>Consulta institucional de avance docente</p></section></header>
+<main><div id="state" role="status">Consultando Firebase…</div><div id="list"></div></main>
+</template>
+<div id="paper"></div>
 <div class="container">
   <div class="header">
     <div class="connection-status"><span class="connection-dot" id="cDot"></span><span id="cTxt">Conectando...</span></div>
@@ -263,10 +330,7 @@ body:has(#p-paz.active) .tabs{flex-wrap:nowrap;overflow:auto}body:has(#p-paz.act
 <div class="pf"><div><small>COORDINACIÓN ACADÉMICA　 /　 Q1　 2026–2027</small><h1>Paz y Salvo<span>.</span></h1><p>Entrega de documentación　·　Cierre del 20 de diciembre a las 08:00</p></div>
 <button onclick="pzExport()">↓　Exportar informe</button></div>
 <div id="pzAccess">
-<a id="publicP" style="display:inline-block;color:#7af9e3;margin:14px 0;font-weight:700" href="avance.html">Consultar avance sin contraseña ↗</a>
-<form id="pzLogin" hidden><input type="email" required id="pzEmail" placeholder="Correo" autocomplete="username">
-<input type="password" required id="pzPass" placeholder="Contraseña" autocomplete="current-password"><button>Entrar</button><button type="button" id="pzReset">Crear o recuperar contraseña</button></form>
-<button hidden id="pzLogout">Salir</button>
+
 <button onclick="backupP()">Respaldo JSON</button>
 <button hidden id="pzRecover" onclick="restoreP()"></button></div>
 <div id="metrics"></div></section>
@@ -290,7 +354,7 @@ body:has(#p-paz.active) .tabs{flex-wrap:nowrap;overflow:auto}body:has(#p-paz.act
 <div class="pf"><label>Fecha de recepción<input type="date" id="pdate"></label><label>Medio de entrega<select id="pvia"><option value="">Sin especificar</option><option>Runachay</option><option>Drive</option><option>Físico</option><option>Correo</option><option>Otro</option></select></label></div>
 <label>Enlace al documento o carpeta<input type="url" id="plink" placeholder="https://…" pattern="https://.+" title="Utilice un enlace https://"></label>
 <label>Observaciones privadas <span id="preq"></span><textarea rows="3" id="pobs" placeholder="Indica el curso, la materia y el ajuste necesario."></textarea></label>
-<label>Indicación pública para documentos pendientes<select id="phint"></select></label>
+<label>Indicación para docentes para documentos pendientes<select id="phint"></select></label>
 <p class="sub" id="hintPreview"></p>
 <p id="perr" role="alert"></p><button class="primary">Guardar registro</button></form></dialog>
 <dialog id="pm"><h3>Mensaje al docente</h3><textarea id="pmtext" rows="10" readonly></textarea><button onclick="$('pm').close()">Cerrar</button></dialog>
@@ -833,8 +897,6 @@ function toast(m,tipo='success'){
  const t=$('toast');t.textContent=m;t.style.background={success:'#16a34a',warning:'#d97706',info:'#3b82f6',danger:'#dc2626'}[tipo]||'#3b82f6';
  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);
 }
-window.addEventListener('firebase-ready',()=>{inicializarApp();escucharFirebase()});
-window.onload=()=>setTimeout(()=>{if(!inicializado)inicializarApp()},800);
 
 const pzCriteria = [
 ['Insumos en Runachay','Tareas, lecciones, trabajos grupales, productos y proyectos. Si faltan, cargar actividades según punto 5.'],
@@ -996,14 +1058,13 @@ async function saveOne(n){
   pending.add(n);delete errors[n];statusP();
   try{
     const ref=refP(n);
-    // Retry only the private write if the server cutoff passed during this transaction.
-    const write=publish=>api.runTransaction(api.db,async tx=>{
+    await api.runTransaction(api.db,async tx=>{
       const s=await tx.get(ref), d=s.exists()?s.data():null;
       if(epoch!==session)throw Error('session');
       if(digest(d)===digest(payload))return;
       if(digest(d)!==old)throw Object.assign(Error('conflict'),{remote:d});
       tx.set(ref,payload);
-      if(publish){
+      {
         const score=pzScore(payload);
         tx.set(api.doc(api.db,'pazResumenQ12026',pzId(n)),{
           nombre:n,porcentaje:score===null?null:Math.round(score),aprobados:count(payload,'ok'),
@@ -1011,11 +1072,7 @@ async function saveOne(n){
         });
       }
     });
-    const publish=Date.now()<Date.parse('2026-12-25T05:00:00Z');
-    try{await write(publish)}catch(e){
-      if(!publish||e.code!=='permission-denied')throw e;
-      await write(false);
-    }
+
     if(epoch!==session)return;
     lastSync=new Date();
     base[n]=cloud[n]=digest(payload);
@@ -1043,7 +1100,7 @@ async function saveOne(n){
 }
 function pzSave(){
   if(!api)return pzConnect();
-  if(!scope.length)return startP(api.auth.currentUser);
+  if(!coordinator)return;
   for(const n of scope){
     if(errors[n]||cached.has(n)||cloud[n]===undefined)listenP(n);
     if(pzDirty.has(n)){clearTimeout(timers[n]);delete timers[n];saveOne(n)}
@@ -1085,15 +1142,15 @@ async function startP(user){
   localOK=true;storageBlocked=false;backupDone=false;recovered={};
   for(const id of ['pd','pm','pzCompare'])if($(id).open)$(id).close();
   $('paper').innerHTML='';$('pzDiff').innerHTML='';$('pmtext').value='';$('pform').reset();
-  $('pzLogin').hidden=!!user;$('pzLogout').hidden=!user;
+
   notice=user?'Recuperando información':'Inicia sesión para consultar tu expediente';draw();
   if(!user)return;
   try{
     const role=(await api.getDocFromServer(api.doc(api.db,'pazAccesos',user.uid))).data();
     if(epoch!==session)return;
     coordinator=role?.coordinacion===true;
-    scope=pzNames.filter(n=>coordinator||pzId(n)===role?.expediente);
-    if(!scope.length)throw Error('Sin expediente asignado');
+    scope=coordinator?pzNames.slice():[];
+    if(!scope.length)return;
     pn=scope[0];notice='';
     if(coordinator){
       storageKey=pzKey+':'+user.uid;
@@ -1111,31 +1168,187 @@ async function startP(user){
   }catch(e){if(epoch===session)notice='Error de acceso · '+(e.code||e.message)}
   if(epoch===session)draw();
 }
+function listenSummary(){
+ const root=$('faculty').shadowRoot||$('faculty').attachShadow({mode:'open'});
+ root.replaceChildren($('facultyTemplate').content.cloneNode(true));
+ const list=root.getElementById('list'),status=root.getElementById('state');
+ const titles=pzCriteria.map(c=>c[0]),labels=pzStates;
+function cheer(row){
+ const complete=row.estados.includes('ok')&&row.estados.every(s=>s==='ok'||s==='na');
+ const phase=complete?3:row.porcentaje>=70?2:row.porcentaje>=30?1:0;
+ const [title,text]=[
+   ['Profe, ¡vamos paso a paso!',row.porcentaje==null?'El profe Capi ya abrió el cuaderno. Aquí verás las novedades de Coordinación.':'Un documento a la vez. ¡El profe Capi te acompaña!'],
+   ['Cafecito y seguimos ☕','¡Qué bien vas, profe! Cada documento aprobado merece un sorbito.'],
+   ['¡Ya se ve la meta!','El profe Capi ya se puso la vincha. ¡Vamos con ese último tramo!'],
+   ['¡Felicitaciones, profe! 🎉','¡Todos tus documentos aplicables están aprobados! El profe Capi pidió confeti y se le fue la mano. Gracias por tu dedicación.']
+ ][phase];
+ const box=el('div',''),photo=el('div',''),copy=el('div','');
+ box.className='cheer phase'+phase;photo.className='capy';photo.setAttribute('aria-hidden','true');
+ copy.append(el('b',title),el('p',text));box.append(photo,copy);return box;
+}
+
+function el(tag,value){const item=document.createElement(tag);item.textContent=value;return item}
+
+ return api.onSnapshot(api.collection(api.db,'pazResumenQ12026'),{includeMetadataChanges:true},snap=>{
+   if(snap.metadata.fromCache){status.textContent='Esperando confirmación de Firebase…';return}
+   const rows=snap.docs.map(x=>x.data()).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+   status.textContent=rows.length?'Solo lectura · '+rows.length+' docentes · Actualización en tiempo real':'Sin revisiones publicadas';
+   const expanded=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.name));
+   list.replaceChildren();
+   for(const row of rows){
+     const card=el('article',''),bar=el('progress','');
+     bar.max=100;bar.value=row.porcentaje??0;bar.setAttribute('aria-label','Avance');
+     card.append(el('b',row.nombre),el('strong',row.porcentaje==null?'—':row.porcentaje+'%'),
+       el('span',row.aprobados==null?'Sin revisión registrada':row.aprobados===1?'1 aprobado':row.aprobados+' aprobados'));
+     if(row.porcentaje!=null)card.append(bar);
+     if(row.estados?.length===titles.length){
+       const details=el('details',''),items=el('ol',''),summary=el('summary','Ver 14 documentos');
+       details.dataset.name=row.nombre;
+       details.open=expanded.has(row.nombre);
+       summary.setAttribute('aria-label','Documentos de '+row.nombre);
+       details.ontoggle=()=>{summary.textContent=details.open?'Ocultar documentos':'Ver 14 documentos'};
+       titles.forEach((title,i)=>{
+         const code=row.estados[i],line=el('li',''),badge=el('span',labels[code]||'Sin datos');
+         badge.className=code;
+         line.append(el('div',(i+1)+'. '+title),badge);items.append(line);
+         const hint=row.indicaciones?.[i];
+         if(['ep','no','wait','rec'].includes(code)&&Number.isInteger(hint)&&hint>0&&hintLabels[hint]){
+           const note=el('p',hintLabels[hint]);note.className='note';line.append(note);
+         }
+       });
+       const message=cheer(row);
+       if(message.classList.contains('phase3')){message.style.gridColumn='1/-1';card.append(message)}
+       else details.append(message);
+       details.prepend(summary);details.append(items);card.append(details);
+     }
+     list.append(card);
+   }
+
+ },()=>{list.replaceChildren();status.textContent='No se pudo consultar el avance. Revisa tu sesión y tu conexión.'});
+}
+const schoolMail=email=>/^[^@\s]+@hopeacademy\.edu\.ec$/i.test(email||'');
+let activeUid=null,authEpoch=0,stopSummary;
+function loginMessage(text){$('loginStatus').textContent=text}
+function hideSchool(){
+  document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
+  document.body.classList.remove('admin');
+  $('account').hidden=$('faculty').hidden=true;
+  $('gate').hidden=false;
+  stopSummary?.();stopSummary=null;
+  $('faculty').shadowRoot?.replaceChildren();
+}
+async function enterSchool(user){
+  const current=++authEpoch;
+  hideSchool();
+  if(activeUid&&activeUid!==user?.uid){location.reload();return}
+  const valid=user&&schoolMail(user.email);
+  $('pzLogin').hidden=!!valid;
+  $('verification').hidden=!valid;
+  $('resend').hidden=!!user?.emailVerified;
+  if(!valid){
+    loginMessage(user?'Usa tu cuenta @hopeacademy.edu.ec.':'');
+    if(user)await api.signOut(api.auth);
+    return;
+  }
+  if(!user.emailVerified){
+    loginMessage('Verifica tu correo institucional. Revisa también la carpeta de spam y vuelve aquí para confirmar.');
+    return;
+  }
+  loginMessage('Comprobando tu acceso…');
+  try{
+    await startP(user);
+    if(current!==authEpoch)return;
+    if(notice.startsWith('Error'))throw Error('access');
+    activeUid=user.uid;
+    $('identity').textContent=user.email;
+    $('account').hidden=false;
+    $('toggleView').hidden=!coordinator;
+    if(coordinator){
+      window.fb.db=api.db;
+      if(!inicializado){inicializarApp();escucharFirebase()}
+      document.body.classList.add('admin');
+    }else{
+      $('faculty').hidden=false;
+      stopSummary=listenSummary();
+    }
+    $('gate').hidden=true;
+  }catch{
+    hideSchool();
+    $('confirmEmail').textContent='Reintentar';
+    loginMessage('No se pudo validar tu acceso. Comprueba la conexión y vuelve a intentarlo.');
+  }
+}
 async function pzConnect(){
   if(api)return;
-  if(!window.fb){notice='Error al cargar Firebase · Recarga la página';statusP();return}
+  if(!window.fb){loginMessage('No se pudo cargar Firebase. Recarga la página.');return}
   try{
     const [auth,app,fs]=await Promise.all(['auth','app','firestore'].map(m=>import('https://www.gstatic.com/firebasejs/10.12.0/firebase-'+m+'.js')));
     const isolated=app.initializeApp(app.getApp().options,'paz');
     api={...fs,...auth,db:fs.getFirestore(isolated),auth:auth.getAuth(isolated)};
-    $('pzLogin').onsubmit=async e=>{
+    const email=()=>$('pzEmail').value.trim().toLowerCase();
+    const check=()=>{
+      if(schoolMail(email())&&$('pzEmail').checkValidity())return true;
+      loginMessage('Solo se admiten correos @hopeacademy.edu.ec.');
+      return false;
+    };
+    const buttons=['register','loginSubmit','pzReset','resend','confirmEmail'];
+    const busy=b=>buttons.forEach(id=>$(id).disabled=b);
+    async function attempt(task){
+      busy(true);
+      try{await task()}
+      catch(e){
+        const messages={
+          'auth/email-already-in-use':'Este correo ya tiene cuenta. Entra o recupera tu contraseña.',
+          'auth/weak-password':'Elige una contraseña más segura.',
+          'auth/too-many-requests':'Demasiados intentos. Espera unos minutos.',
+          'auth/network-request-failed':'Comprueba tu conexión a Internet.'
+        };
+        loginMessage(messages[e.code]||'No se pudo completar la solicitud. Revisa tu correo y contraseña o vuelve a intentarlo.');
+      }finally{busy(false);$('pzPass').value=''}
+    }
+    const verify=async user=>{
+      await api.sendEmailVerification(user);
+      loginMessage('Te enviamos un correo de verificación. Abre el mensaje y después pulsa «Ya verifiqué mi correo».');
+    };
+    $('pzLogin').onsubmit=e=>{
       e.preventDefault();
-      try{await api.signInWithEmailAndPassword(api.auth,$('pzEmail').value.trim(),$('pzPass').value)}
-      catch{notice='Error de acceso. Revisa tu cuenta y conexión.';statusP()}
-      finally{$('pzPass').value=''}
+      if(check())attempt(()=>api.signInWithEmailAndPassword(api.auth,email(),$('pzPass').value));
     };
-    $('pzReset').onclick=async()=>{
-      const email=$('pzEmail').value.trim();
-      if(!email||!$('pzEmail').checkValidity())return alert('Introduce tu correo institucional.');
-      try{
-        await api.sendPasswordResetEmail(api.auth,email);
-        alert('Si tienes cuenta, revisa tu correo y la carpeta de spam para elegir tu contraseña.');
-      }catch{alert('No se pudo solicitar el correo. Inténtalo más tarde.')}
+    $('register').onclick=()=>{
+      if(!check())return;
+      if($('pzPass').value.length<8)return loginMessage('Elige una contraseña de al menos 8 caracteres para crear tu cuenta.');
+      attempt(async()=>{
+        const result=await api.createUserWithEmailAndPassword(api.auth,email(),$('pzPass').value);
+        await verify(result.user);
+      });
     };
-    $('pzLogout').onclick=()=>api.signOut(api.auth);
-    api.onAuthStateChanged(api.auth,startP);
-  }catch{notice='Error al cargar Firebase';statusP()}
+    $('resend').onclick=()=>attempt(()=>verify(api.auth.currentUser));
+    $('confirmEmail').onclick=()=>attempt(async()=>{
+      const user=api.auth.currentUser;
+      await user.reload();
+      await user.getIdToken(true);
+      await enterSchool(user);
+    });
+    $('pzReset').onclick=()=>{
+      if(check())attempt(async()=>{
+        await api.sendPasswordResetEmail(api.auth,email());
+        loginMessage('Si ya tienes cuenta, revisa tu correo y la carpeta de spam para cambiar la contraseña.');
+      });
+    };
+    $('switchAccount').onclick=$('pzLogout').onclick=()=>api.signOut(api.auth);
+    $('toggleView').onclick=()=>{
+      if(!coordinator)return;
+      const show=$('faculty').hidden;
+      document.body.classList.toggle('admin',!show);
+      $('faculty').hidden=!show;
+      $('toggleView').textContent=show?'Volver a Coordinación':'Ver como docente';
+      if(show&&!stopSummary)stopSummary=listenSummary();
+    };
+    busy(false);
+    api.onAuthStateChanged(api.auth,enterSchool);
+  }catch{loginMessage('No se pudo cargar el acceso institucional. Recarga la página.')}
 }
+
 window.addEventListener('online',pzSave);
 window.addEventListener('offline',statusP);
 
@@ -1205,7 +1418,7 @@ function previewHint(){
  const state=$('pstate').value;
  $('phint').disabled=['ok','na','sr'].includes(state);
  const hint=$('phint').value===''?undefined:Number($('phint').value);
- $('hintPreview').textContent='Vista pública · '+hintLabels[publicHint({state,obs:$('pobs').value,hint},pi)];
+ $('hintPreview').textContent='Vista docente · '+hintLabels[publicHint({state,obs:$('pobs').value,hint},pi)];
 }
 $('phint').innerHTML='<option value="">Automática según estado y observación</option>'+hintLabels.map((label,i)=>`<option value="${i}">${label}</option>`).join('');
 $('phint').onchange=$('pobs').oninput=previewHint;
@@ -1233,8 +1446,7 @@ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff
 $('waves').innerHTML=Array.from({length:45},(_,i)=>`<path d="M0 ${160+i} C220 ${220-i*4} 350 ${-70+i*6} 505 ${75+i*2} S665 ${-10+i*4} 740 ${30+i}" fill="none" stroke="#50ede2" opacity=".28" stroke-width=".8"/>`).join('');
 $('pstate').innerHTML=Object.entries(pzStates).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
 $('pfilt').innerHTML='<option value="">Todos los documentos</option><option value="open">Pendientes de cierre</option>'+$('pstate').innerHTML;
-function publicLinkP(){$('publicP').hidden=Date.now()>=Date.parse('2026-12-25T05:00:00Z')}
-publicLinkP();setInterval(publicLinkP,60000);
+
 draw();window.addEventListener('load',()=>{if(!window.fb)pzConnect()});window.addEventListener('firebase-ready',pzConnect);if(window.fb)pzConnect();
 
 </script></body></html>
