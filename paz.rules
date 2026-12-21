@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /pazAccesos/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+    match /checklistIntegral/{id} {
+      function paz() {
+        return request.auth != null && id.matches('paz_q1_2026_.+');
+      }
+      function acceso() {
+        return get(/databases/$(database)/documents/pazAccesos/$(request.auth.uid)).data;
+      }
+      function coord() {
+        return acceso().get('coordinacion',false) == true;
+      }
+      allow get: if paz() && (coord() || acceso().get('expediente','') == id);
+      allow create, update: if paz() && coord()
+        && request.resource.data.items is list && request.resource.data.items.size() == 14;
+    }
+  }
+}
