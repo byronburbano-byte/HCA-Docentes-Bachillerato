@@ -178,6 +178,14 @@ body:not(.admin)>.container,body:not(.admin)>.modal,body:not(.admin)>#paper,[hid
 #gate button:disabled{opacity:.55}
 #gate p{margin:12px 0;font-size:14px;color:#ddf2ff}
 #gate #loginStatus{color:#ffdfaa}
+#gate #googleLogin{display:flex;align-items:center;justify-content:center;gap:12px;background:white;color:#1f1f1f;border:1px solid #747775;font:500 16px/1.25 system-ui;border-radius:24px;min-height:48px}
+#gate #googleLogin:hover{background:#eef5ff}
+#gate summary{padding:13px 0;cursor:pointer;color:#99f5e5;font-weight:600}
+#gate details{margin:10px 0;border-block:1px solid #35536a}
+#gate form{padding-bottom:14px}
+#gate input{font-size:16px}
+#gate #sessionWarning{color:#ffdfaa}
+@media(max-width:480px){#gate{padding:22px;margin:5vh auto}#account span{flex-basis:100%}}
 #account{background:#081a31;color:#fff;padding:8px 3%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:14px system-ui}
 #account .help,#gate .help{display:inline-block;font-size:14px;color:#8ef5e6;text-decoration:none;border:1px solid #509994;border-radius:10px;padding:10px 12px}
 #account span{flex:1;overflow-wrap:anywhere}#account button{padding:7px 12px}
@@ -185,24 +193,34 @@ body:not(.admin)>.container,body:not(.admin)>.modal,body:not(.admin)>#paper,[hid
 <section id="gate">
  <small>HOPE CHRISTIAN ACADEMY</small>
  <h1>Acceso institucional</h1>
- <p>Usa tu correo @hopeacademy.edu.ec. Si es tu primera visita, elige una contraseña y pulsa «Crear cuenta».</p>
+ <p>Elige tu cuenta <b>@hopeacademy.edu.ec</b>. Con Google no necesitas registrarte ni crear otra contraseña.</p>
+ <div id="accessMethods">
+ <button id="googleLogin" type="button" disabled>
+  <img width="20" height="20" alt="" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhLS0gQ29weXJpZ2h0IChjKSAyMDE2IEdvb2dsZSBJbmMuIEFsbCByaWdodHMgcmVzZXJ2ZWQuIC0tPgo8c3ZnIHdpZHRoPSIxMThweCIgaGVpZ2h0PSIxMjBweCIgdmlld0JveD0iMCAwIDExOCAxMjAiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayI+CiAgICA8IS0tIEdlbmVyYXRvcjogU2tldGNoIDMuNiAoMjYzMDQpIC0gaHR0cDovL3d3dy5ib2hlbWlhbmNvZGluZy5jb20vc2tldGNoIC0tPgogICAgPHRpdGxlPmdvb2dsZV9idXR0bjwvdGl0bGU+CiAgICA8ZGVzYz5DcmVhdGVkIHdpdGggU2tldGNoLjwvZGVzYz4KICAgIDxkZWZzPjwvZGVmcz4KICAgIDxnIGlkPSJQYWdlLTEiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIiBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPgogICAgICAgIDxnIGlkPSJBcnRib2FyZC0xIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMzMyLjAwMDAwMCwgLTYzOS4wMDAwMDApIj4KICAgICAgICAgICAgPGcgaWQ9Imdvb2dsZV9idXR0biIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzMyLjAwMDAwMCwgNjM5LjAwMDAwMCkiPgogICAgICAgICAgICAgICAgPGcgaWQ9ImxvZ29fZ29vZ2xlZ180OGRwIj4KICAgICAgICAgICAgICAgICAgICA8cGF0aCBkPSJNMTE3LjYsNjEuMzYzNjM2NCBDMTE3LjYsNTcuMTA5MDkwOSAxMTcuMjE4MTgyLDUzLjAxODE4MTggMTE2LjUwOTA5MSw0OS4wOTA5MDkxIEw2MCw0OS4wOTA5MDkxIEw2MCw3Mi4zIEw5Mi4yOTA5MDkxLDcyLjMgQzkwLjksNzkuOCA4Ni42NzI3MjczLDg2LjE1NDU0NTUgODAuMzE4MTgxOCw5MC40MDkwOTA5IEw4MC4zMTgxODE4LDEwNS40NjM2MzYgTDk5LjcwOTA5MDksMTA1LjQ2MzYzNiBDMTExLjA1NDU0NSw5NS4wMTgxODE4IDExNy42LDc5LjYzNjM2MzYgMTE3LjYsNjEuMzYzNjM2NCBMMTE3LjYsNjEuMzYzNjM2NCBaIiBpZD0iU2hhcGUiIGZpbGw9IiM0Mjg1RjQiPjwvcGF0aD4KICAgICAgICAgICAgICAgICAgICA8cGF0aCBkPSJNNjAsMTIwIEM3Ni4yLDEyMCA4OS43ODE4MTgyLDExNC42MjcyNzMgOTkuNzA5MDkwOSwxMDUuNDYzNjM2IEw4MC4zMTgxODE4LDkwLjQwOTA5MDkgQzc0Ljk0NTQ1NDUsOTQuMDA5MDkwOSA2OC4wNzI3MjczLDk2LjEzNjM2MzYgNjAsOTYuMTM2MzYzNiBDNDQuMzcyNzI3Myw5Ni4xMzYzNjM2IDMxLjE0NTQ1NDUsODUuNTgxODE4MiAyNi40MjcyNzI3LDcxLjQgTDYuMzgxODE4MTgsNzEuNCBMNi4zODE4MTgxOCw4Ni45NDU0NTQ1IEMxNi4yNTQ1NDU1LDEwNi41NTQ1NDUgMzYuNTQ1NDU0NSwxMjAgNjAsMTIwIEw2MCwxMjAgWiIgaWQ9IlNoYXBlIiBmaWxsPSIjMzRBODUzIj48L3BhdGg+CiAgICAgICAgICAgICAgICAgICAgPHBhdGggZD0iTTI2LjQyNzI3MjcsNzEuNCBDMjUuMjI3MjcyNyw2Ny44IDI0LjU0NTQ1NDUsNjMuOTU0NTQ1NSAyNC41NDU0NTQ1LDYwIEMyNC41NDU0NTQ1LDU2LjA0NTQ1NDUgMjUuMjI3MjcyNyw1Mi4yIDI2LjQyNzI3MjcsNDguNiBMMjYuNDI3MjcyNywzMy4wNTQ1NDU1IEw2LjM4MTgxODE4LDMzLjA1NDU0NTUgQzIuMzE4MTgxODIsNDEuMTU0NTQ1NSAwLDUwLjMxODE4MTggMCw2MCBDMCw2OS42ODE4MTgyIDIuMzE4MTgxODIsNzguODQ1NDU0NSA2LjM4MTgxODE4LDg2Ljk0NTQ1NDUgTDI2LjQyNzI3MjcsNzEuNCBMMjYuNDI3MjcyNyw3MS40IFoiIGlkPSJTaGFwZSIgZmlsbD0iI0ZCQkMwNSI+PC9wYXRoPgogICAgICAgICAgICAgICAgICAgIDxwYXRoIGQ9Ik02MCwyMy44NjM2MzY0IEM2OC44MDkwOTA5LDIzLjg2MzYzNjQgNzYuNzE4MTgxOCwyNi44OTA5MDkxIDgyLjkzNjM2MzYsMzIuODM2MzYzNiBMMTAwLjE0NTQ1NSwxNS42MjcyNzI3IEM4OS43NTQ1NDU1LDUuOTQ1NDU0NTUgNzYuMTcyNzI3MywwIDYwLDAgQzM2LjU0NTQ1NDUsMCAxNi4yNTQ1NDU1LDEzLjQ0NTQ1NDUgNi4zODE4MTgxOCwzMy4wNTQ1NDU1IEwyNi40MjcyNzI3LDQ4LjYgQzMxLjE0NTQ1NDUsMzQuNDE4MTgxOCA0NC4zNzI3MjczLDIzLjg2MzYzNjQgNjAsMjMuODYzNjM2NCBMNjAsMjMuODYzNjM2NCBaIiBpZD0iU2hhcGUiIGZpbGw9IiNFQTQzMzUiPjwvcGF0aD4KICAgICAgICAgICAgICAgICAgICA8cGF0aCBkPSJNMCwwIEwxMjAsMCBMMTIwLDEyMCBMMCwxMjAgTDAsMCBaIiBpZD0iU2hhcGUiPjwvcGF0aD4KICAgICAgICAgICAgICAgIDwvZz4KICAgICAgICAgICAgPC9nPgogICAgICAgIDwvZz4KICAgIDwvZz4KPC9zdmc+Cg==">Continuar con Google
+ </button>
+ <details id="passwordMenu">
+ <summary>Usar correo y contraseña</summary>
  <form id="pzLogin">
   <label>Correo institucional<input type="email" required id="pzEmail" placeholder="nombre@hopeacademy.edu.ec" autocomplete="username"></label>
-  <label>Contraseña<input type="password" required id="pzPass" autocomplete="current-password"></label>
+  <label>Contraseña de esta plataforma<input type="password" required id="pzPass" autocomplete="current-password"></label>
+  <p>Para usar tu contraseña de Google, elige «Continuar con Google».</p>
   <button disabled id="loginSubmit">Entrar</button>
   <button disabled class="secondary" type="button" id="register">Crear cuenta</button>
   <button disabled class="secondary" type="button" id="pzReset">Recuperar contraseña</button>
  </form>
+ </details>
+ </div>
  <div id="verification" hidden>
   <button id="confirmEmail">Ya verifiqué mi correo</button>
   <button class="secondary" id="resend">Enviar correo de verificación</button>
   <button class="secondary" id="switchAccount">Usar otra cuenta</button>
  </div>
- <p id="loginStatus" role="status">Conectando con Firebase…</p>
+ <p id="loginStatus" role="status">Comprobando tu sesión…</p>
+ <p id="sessionWarning" hidden>Tu navegador limita el almacenamiento. Puede que tengas que volver a ingresar al cerrar la página.</p>
  <a class="help" href="mailto:bironbur07@gmail.com?subject=HCA%20Docentes%20-%20Problema%20de%20acceso">Reportar un problema de acceso</a>
  <p>Se abrirá tu aplicación de correo. Describe el problema sin incluir contraseñas ni datos de estudiantes.</p>
 </section>
-<div id="account" hidden><span id="identity"></span><a class="help" href="mailto:bironbur07@gmail.com?subject=HCA%20Docentes%20-%20Ayuda">Reportar un problema</a><button hidden id="toggleView">Ver como docente</button><button id="pzLogout">Cerrar sesión</button></div>
+<div id="account" hidden><span id="identity"></span><a class="help" href="mailto:bironbur07@gmail.com?subject=HCA%20Docentes%20-%20Ayuda">Reportar un problema</a><button hidden id="toggleView">Ver como docente</button><button id="pzLogout">Cerrar sesión y cambiar de cuenta</button></div>
 <div id="faculty" hidden></div>
 <template id="facultyTemplate"><style>
 *{box-sizing:border-box}:host{display:block;margin:0;background:#eff5fa;color:#10284b;font:16px system-ui,sans-serif}
@@ -1231,6 +1249,7 @@ function el(tag,value){const item=document.createElement(tag);item.textContent=v
 }
 const schoolMail=email=>/^[^@\s]+@hopeacademy\.edu\.ec$/i.test(email||'');
 let activeUid=null,authEpoch=0,stopSummary;
+let rejectedAccount=false;
 function loginMessage(text){$('loginStatus').textContent=text}
 function hideSchool(){
   document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
@@ -1245,11 +1264,12 @@ async function enterSchool(user){
   hideSchool();
   if(activeUid&&activeUid!==user?.uid){location.reload();return}
   const valid=user&&schoolMail(user.email);
-  $('pzLogin').hidden=!!valid;
+  $('accessMethods').hidden=!!valid;
   $('verification').hidden=!valid;
   $('resend').hidden=!!user?.emailVerified;
   if(!valid){
-    loginMessage(user?'Usa tu cuenta @hopeacademy.edu.ec.':'');
+    if(user)rejectedAccount=true;
+    loginMessage(rejectedAccount?'Selecciona una cuenta institucional @hopeacademy.edu.ec.':'');
     if(user)await api.signOut(api.auth);
     return;
   }
@@ -1288,19 +1308,37 @@ async function pzConnect(){
     const [auth,app,fs]=await Promise.all(['auth','app','firestore'].map(m=>import('https://www.gstatic.com/firebasejs/10.12.0/firebase-'+m+'.js')));
     const isolated=app.initializeApp(app.getApp().options,'paz');
     api={...fs,...auth,db:fs.getFirestore(isolated),auth:auth.getAuth(isolated)};
+    try{
+      await api.setPersistence(api.auth,api.browserLocalPersistence);
+    }catch{
+      $('sessionWarning').hidden=false;
+      try{await api.setPersistence(api.auth,api.browserSessionPersistence)}catch{ /* Keep the SDK fallback. */ }
+    }
+    const provider=new api.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account',hd:'hopeacademy.edu.ec'});
     const email=()=>$('pzEmail').value.trim().toLowerCase();
     const check=()=>{
       if(schoolMail(email())&&$('pzEmail').checkValidity())return true;
       loginMessage('Solo se admiten correos @hopeacademy.edu.ec.');
       return false;
     };
-    const buttons=['register','loginSubmit','pzReset','resend','confirmEmail'];
+    const buttons=['googleLogin','register','loginSubmit','pzReset','resend','confirmEmail'];
     const busy=b=>buttons.forEach(id=>$(id).disabled=b);
     async function attempt(task){
       busy(true);
       try{await task()}
       catch(e){
+        if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/account-exists-with-different-credential','auth/operation-not-allowed','auth/internal-error','auth/unauthorized-domain','auth/web-storage-unsupported'].includes(e.code))$('passwordMenu').open=true;
         const messages={
+          'auth/internal-error':'No se pudo cargar el acceso de Google. Comprueba la conexión, abre la página en Safari, Chrome o Edge o usa tu contraseña de la plataforma.',
+          'auth/popup-blocked':'Permite las ventanas emergentes y vuelve a pulsar «Continuar con Google». Si abriste el enlace desde otra aplicación, usa Safari o Chrome.',
+          'auth/popup-closed-by-user':'Se cerró la ventana de Google. Puedes volver a intentarlo.',
+          'auth/cancelled-popup-request':'Vuelve a pulsar «Continuar con Google» una sola vez.',
+          'auth/operation-not-supported-in-this-environment':'Abre esta página en Safari, Chrome o Edge para continuar con Google.',
+          'auth/unauthorized-domain':'Firebase no reconoce este dominio. Usa la página original de HCA.',
+          'auth/operation-not-allowed':'El acceso con Google no está disponible. Prueba con el acceso alternativo.',
+          'auth/account-exists-with-different-credential':'Tu correo ya tiene otro método de acceso. Usa tu contraseña de la plataforma o recupérala.',
+          'auth/web-storage-unsupported':'Habilita el almacenamiento en tu navegador y vuelve a intentarlo.',
           'auth/email-already-in-use':'Este correo ya tiene cuenta. Entra o recupera tu contraseña.',
           'auth/weak-password':'Elige una contraseña más segura.',
           'auth/too-many-requests':'Demasiados intentos. Espera unos minutos.',
@@ -1309,6 +1347,12 @@ async function pzConnect(){
         loginMessage(messages[e.code]||'No se pudo completar la solicitud. Revisa tu correo y contraseña o vuelve a intentarlo.');
       }finally{busy(false);$('pzPass').value=''}
     }
+    $('googleLogin').onclick=()=>{
+      rejectedAccount=false;
+      loginMessage('Selecciona tu cuenta institucional en Google.');
+      // Open within the click gesture so mobile browsers can display the account chooser.
+      attempt(()=>api.signInWithPopup(api.auth,provider));
+    };
     const verify=async user=>{
       await api.sendEmailVerification(user);
       loginMessage('Te enviamos un correo de verificación. Abre el mensaje y después pulsa «Ya verifiqué mi correo».');
@@ -1347,8 +1391,11 @@ async function pzConnect(){
       $('toggleView').textContent=show?'Volver a Coordinación':'Ver como docente';
       if(show&&!stopSummary)stopSummary=listenSummary();
     };
-    busy(false);
-    api.onAuthStateChanged(api.auth,enterSchool);
+    api.onAuthStateChanged(api.auth,async user=>{
+      try{await enterSchool(user)}
+      catch{loginMessage('No se pudo comprobar la sesión. Vuelve a intentarlo.')}
+      finally{busy(false)}
+    },()=>{busy(false);loginMessage('No se pudo recuperar la sesión. Vuelve a ingresar.')});
   }catch{loginMessage('No se pudo cargar el acceso institucional. Recarga la página.')}
 }
 
