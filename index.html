@@ -179,6 +179,7 @@ body:not(.admin)>.container,body:not(.admin)>.modal,body:not(.admin)>#paper,[hid
 #gate p{margin:12px 0;font-size:14px;color:#ddf2ff}
 #gate #loginStatus{color:#ffdfaa}
 #account{background:#081a31;color:#fff;padding:8px 3%;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:14px system-ui}
+#account .help,#gate .help{display:inline-block;font-size:14px;color:#8ef5e6;text-decoration:none;border:1px solid #509994;border-radius:10px;padding:10px 12px}
 #account span{flex:1;overflow-wrap:anywhere}#account button{padding:7px 12px}
 </style>
 <section id="gate">
@@ -198,8 +199,10 @@ body:not(.admin)>.container,body:not(.admin)>.modal,body:not(.admin)>#paper,[hid
   <button class="secondary" id="switchAccount">Usar otra cuenta</button>
  </div>
  <p id="loginStatus" role="status">Conectando con Firebase…</p>
+ <a class="help" href="mailto:bironbur07@gmail.com?subject=HCA%20Docentes%20-%20Problema%20de%20acceso">Reportar un problema de acceso</a>
+ <p>Se abrirá tu aplicación de correo. Describe el problema sin incluir contraseñas ni datos de estudiantes.</p>
 </section>
-<div id="account" hidden><span id="identity"></span><button hidden id="toggleView">Ver como docente</button><button id="pzLogout">Cerrar sesión</button></div>
+<div id="account" hidden><span id="identity"></span><a class="help" href="mailto:bironbur07@gmail.com?subject=HCA%20Docentes%20-%20Ayuda">Reportar un problema</a><button hidden id="toggleView">Ver como docente</button><button id="pzLogout">Cerrar sesión</button></div>
 <div id="faculty" hidden></div>
 <template id="facultyTemplate"><style>
 *{box-sizing:border-box}:host{display:block;margin:0;background:#eff5fa;color:#10284b;font:16px system-ui,sans-serif}
