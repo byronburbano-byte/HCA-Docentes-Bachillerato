@@ -247,9 +247,44 @@ li span{background:#eff3f8;font-weight:600;border-radius:12px;padding:4px 9px;fo
 .phase1 .capy{background-position:100% 0}.phase2 .capy{background-position:0 100%}.phase3 .capy{background-position:100% 100%}
 .phase3{background:#fff3c9}.phase3 b{color:#724000}
 @media(max-width:380px){.cheer{padding:8px;gap:9px}.cheer p{font-size:13px}}
+[hidden]{display:none!important}
+#greeting:empty{display:none}
+.holiday{--ink:#522513;--accent:#953f14;--shine:#ffc264;position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:40% 1fr;border:1px solid var(--shine);border-radius:24px;background:radial-gradient(circle at 100% 0,#ffddb0,transparent 46%),#fff5e6;color:var(--ink);margin-bottom:18px;box-shadow:0 14px 34px #0c192421}
+.holiday.won{--ink:#f4fff9;--accent:#ffdf87;--shine:#dcb75f;background:radial-gradient(ellipse at 95% 0,#00654f,transparent 65%),linear-gradient(155deg,#023e3b,#081b35 80%)}
+.postcard{position:relative;overflow:hidden;min-height:285px;background:#6b3e24}
+.postcard img{position:absolute;height:100%;width:200%;max-width:none;object-fit:cover;object-position:25% center;left:0}
+.won .postcard img{left:-100%;object-position:75% center}
+.letter{padding:28px 26px 24px;align-self:center}
+.letter h2{font-size:clamp(24px,3.5vw,31px);line-height:1.09;letter-spacing:-.8px;margin:15px 0 10px;text-wrap:balance}
+.letter p{font-size:15px;line-height:1.47;margin:10px 0}
+.letter .seal{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;border-radius:20px;background:#ffe2a5;padding:7px 12px;color:#723409;margin-right:24px}
+.won .seal{background:linear-gradient(115deg,#ffedb6,#f2c666);color:#113931}
+.letter .sign{font-size:13px;font-weight:650;line-height:1.4;border-top:1px solid #ae793c55;padding-top:13px;margin:15px 0 0;color:var(--accent)}
+.holiday .dismiss{position:absolute;right:9px;top:9px;z-index:3;border:0;background:#102139da;color:white;width:36px;height:36px;border-radius:50%;padding:0;font-size:22px;line-height:1}
+.letter .next,.again,.filterPending{background:#873910;color:white;border:0;font:700 14px system-ui;padding:12px 16px;margin:2px 0;border-radius:12px}
+.again,.filterPending{background:#075953;margin-bottom:12px}
+.filterPending{grid-column:1/-1;width:100%}
+.holiday .score{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;color:var(--accent)}
+.holiday .score b{font-size:26px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{height:9px;border-radius:10px;background:#b76a2926;position:relative;margin:6px 0 12px}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#df8621,#b75118);border-radius:10px;transform-origin:left;animation:fill 1.1s ease-out}
+.track:after{content:"";position:absolute;background:#7d3a12;height:15px;top:-3px;width:2px;left:85%}
+@keyframes fill{from{transform:scaleX(0)}}
+.flurry{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.flurry i{position:absolute;top:-16px;width:5px;height:5px;border-radius:50%;background:white;animation:drift 3.6s ease-in both}
+.flurry .foil{border-radius:1px;height:10px;width:6px;animation-duration:2.7s}
+@keyframes drift{0%{opacity:0}12%{opacity:.9}85%{opacity:.75}100%{opacity:0;top:102%;transform:translateX(var(--wind)) rotate(570deg)}}
+@media(max-width:700px){
+ .holiday{grid-template-columns:1fr}
+ .postcard{min-height:0;height:clamp(190px,58vw,285px)}
+ .postcard img,.won .postcard img{object-position:center 40%}
+ .letter{padding:19px 21px 21px}.letter .seal{margin:0;letter-spacing:.6px}
+ .letter .next{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.track i{animation:none}.flurry{display:none}}
 </style>
 <header><section><small>HOPE CHRISTIAN ACADEMY · Q1</small><h1>Paz y Salvo</h1><p>Consulta institucional de avance docente</p></section></header>
-<main><div id="state" role="status">Consultando Firebase…</div><div id="list"></div></main>
+<main><div id="greeting" aria-live="polite"></div><div id="state" role="status">Consultando Firebase…</div><div id="list"></div></main>
 </template>
 <div id="paper"></div>
 <div class="container">
@@ -1210,9 +1245,91 @@ function cheer(row){
 
 function el(tag,value){const item=document.createElement(tag);item.textContent=value;return item}
 
+ const greeting=root.getElementById('greeting');
+ const user=api.auth?.currentUser;
+ const email=user?.emailVerified?user.email.toLowerCase():'';
+ let dismissed=false,lastScore=null,pendingOnly=false;
+ // Los resúmenes no contienen correos. Esta coincidencia solo personaliza la vista.
+ function isMine(row){
+   const name=row.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+   return /^(mr|ms)\s+\S+\s+\S+$/.test(name)&&name.split(/\s+/).slice(1).join('.')+'@hopeacademy.edu.ec'===email;
+ }
+ function button(cls,text,action){
+   const b=el('button',text);b.type='button';b.className=cls;b.onclick=action;return b;
+ }
+ function celebrate(card){
+   const flakes=el('div','');flakes.className='flurry';flakes.setAttribute('aria-hidden','true');
+   for(let i=0;i<54;i++){
+     const piece=el('i','');
+     piece.style.left=Math.random()*100+'%';
+     piece.style.animationDelay=Math.random()+'s';
+     piece.style.setProperty('--wind',(Math.random()-.5)*120+'px');
+     if(i%2){piece.className='foil';piece.style.background=['#ffdb75','#51f9be','#ff9382'][i%3]}
+     flakes.append(piece);
+   }
+   card.append(flakes);
+ }
+ function showGreeting(row,force=false){
+   if(!row){greeting.replaceChildren();lastScore=null;return}
+   const score=row.porcentaje,won=score>=85;
+   if(!force&&score===lastScore)return;
+   if(won&&lastScore!==null&&lastScore<85)dismissed=false;
+   lastScore=score;
+   if(dismissed){
+     greeting.replaceChildren(button('again','Ver mi tarjeta navideña',()=>{
+       dismissed=false;showGreeting(row,true);greeting.querySelector('.dismiss').focus();
+     }));
+     return;
+   }
+   const card=el('section',''),scene=el('div',''),photo=el('img',''),letter=el('div','');
+   card.className=won?'holiday won':'holiday';
+   scene.className='postcard';photo.src='capi-navidad.jpg';
+   photo.alt=won?'El profe Capi con gorro navideño de vacaciones en la playa':'El profe Capi con gorro navideño trabajando en su computadora';
+   scene.append(photo);letter.className='letter';
+   const seal=el('span',won?'VACACIONES DESBLOQUEADAS':'✦ NAVIDAD CON EL PROFE CAPI');
+   seal.className='seal';
+   const name=row.nombre.trim().split(/\s+/)[1];
+   letter.append(seal,el('h2',(won?'¡Felicitaciones, profe ':'¡Vamos, profe ')+name+'!'));
+   const meter=el('div','');meter.className='score';
+   meter.append(el('b',score+' %'));
+   if(won){
+     letter.append(el('p','El profe Capi ya cerró la compu y te guardó una silla frente al mar. Gracias por cada clase preparada con cariño y por la paciencia con la que acompañas a tus estudiantes. ¡Que esta Navidad te regale descanso, risas y tiempo con quienes más quieres!'));
+     meter.append('de avance en tu Paz y Salvo');
+     letter.append(meter,el('p','El 85 % desbloquea esta tarjeta. Para obtener el Paz y Salvo definitivo, siguen vigentes todos los requisitos de aprobación.'));
+     celebrate(card);
+   }else{
+     letter.append(el('p','El profe Capi preparó dos tazas de chocolate caliente y abrió la compu para acompañarte. Elige un pendiente pequeño y empecemos por ahí. Cada paso cuenta. ¡Gracias por todo lo que das en el aula y feliz Navidad!'));
+     const gap=Number((85-score).toFixed(2));
+     meter.append(gap===1?'Te falta 1 punto para el 85 %':'Te faltan '+gap+' puntos para el 85 %');
+     const track=el('div',''),fill=el('i','');track.className='track';fill.style.width=score+'%';track.append(fill);
+     letter.append(meter,track,button('next','Ver mis pendientes',()=>{
+       const details=list.querySelector('details[data-mine]');
+       if(!details)return;
+       details.open=true;pendingOnly=true;filter(details);
+       details.querySelector('.filterPending').focus({preventScroll:true});
+       details.closest('article').scrollIntoView({block:'start'});
+     }));
+   }
+   const sign=el('p','Coordinación Académica · Hope Christian Academy');sign.className='sign';letter.append(sign);
+   const close=button('dismiss','×',()=>{dismissed=true;showGreeting(row,true);greeting.firstChild.focus()});
+   close.setAttribute('aria-label','Cerrar tarjeta navideña');
+   card.append(scene,letter,close);greeting.replaceChildren(card);
+ }
+ function filter(details){
+   const lines=[...details.querySelectorAll('li')];
+   for(const line of lines)line.hidden=pendingOnly&&!!line.querySelector('.ok,.na');
+   const count=lines.filter(line=>!line.hidden).length;
+   details.querySelector('.filterPending').textContent=pendingOnly?
+     (count===1?'1 pendiente':count+' pendientes')+' · Ver todos los documentos':'Ver mis pendientes';
+ }
  return api.onSnapshot(api.collection(api.db,'pazResumenQ12026'),{includeMetadataChanges:true},snap=>{
-   if(snap.metadata.fromCache){status.textContent='Esperando confirmación de Firebase…';return}
+   if(snap.metadata.fromCache||snap.metadata.hasPendingWrites){showGreeting(null);status.textContent='Esperando confirmación de Firebase…';return}
    const rows=snap.docs.map(x=>x.data()).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+   const matches=rows.filter(isMine),mine=matches.length===1?matches[0]:null;
+   const ready=Number.isFinite(mine?.porcentaje)&&mine.porcentaje>=0&&mine.porcentaje<=100&&
+     Array.isArray(mine.estados)&&mine.estados.length===titles.length&&
+     mine.estados.every(s=>Object.hasOwn(labels,s))&&mine.estados.some(s=>s!=='na');
+   showGreeting(ready?mine:null);
    status.textContent=rows.length?'Solo lectura · '+rows.length+' docentes · Actualización en tiempo real':'Sin revisiones publicadas';
    const expanded=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.name));
    list.replaceChildren();
@@ -1240,12 +1357,18 @@ function el(tag,value){const item=document.createElement(tag);item.textContent=v
        const message=cheer(row);
        if(message.classList.contains('phase3')){message.style.gridColumn='1/-1';card.append(message)}
        else details.append(message);
-       details.prepend(summary);details.append(items);card.append(details);
+       details.prepend(summary);
+       if(row===mine&&ready){
+         details.dataset.mine='';
+         details.append(button('filterPending','Ver mis pendientes',()=>{pendingOnly=!pendingOnly;filter(details)}));
+       }
+       details.append(items);card.append(details);
+       if(row===mine&&ready)filter(details);
      }
      list.append(card);
    }
 
- },()=>{list.replaceChildren();status.textContent='No se pudo consultar el avance. Revisa tu sesión y tu conexión.'});
+ },()=>{showGreeting(null);list.replaceChildren();status.textContent='No se pudo consultar el avance. Revisa tu sesión y tu conexión.'});
 }
 const schoolMail=email=>/^[^@\s]+@hopeacademy\.edu\.ec$/i.test(email||'');
 let activeUid=null,authEpoch=0,stopSummary;
